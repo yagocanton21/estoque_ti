@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy import func, or_
+from sqlalchemy import func, or_, update
 from sqlalchemy.orm import Session, selectinload
 from database import get_db
+from models.item import Item
 from models.lista_compras import ListaCompras
+from models.movimentacao import Movimentacao
 from schemas.lista_compras import (
     ListaComprasCreate,
     ListaComprasUpdate,
@@ -26,7 +28,7 @@ from schemas.orcamento import (
 from models.orcamento import Orcamento
 from services.gerador_pdf import gerar_pdf_orcamento_bytes, sanitizar_nome_arquivo
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
 import math
 import re
 
@@ -57,11 +59,49 @@ def listar_itens_compras(db: Session = Depends(get_db)):
     return consulta_com_orcamentos(db).all()
 
 
+def salvar_item_compra(db: Session) -> None:
+    """Commit que traduz a violação do índice único (um registro ativo por item do estoque)."""
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=409,
+            detail="Este produto do estoque já está na lista de compras.",
+        )
+
+
+def buscar_item_estoque_por_nome(db: Session, nome: str) -> Item | None:
+    def normalizar(texto: str) -> str:
+        return " ".join(texto.split()).casefold()
+
+    alvo = normalizar(nome)
+    for item_id, nome_item in db.query(Item.id, Item.nome).order_by(Item.id):
+        if normalizar(nome_item) == alvo:
+            return db.get(Item, item_id)
+    return None
+
+
 @router.get("/pendentes/paginado", response_model=PaginatedListaComprasResponse)
-def listar_pendentes_paginado(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
-    consulta = consulta_com_orcamentos(db).filter(ListaCompras.status.in_(["pendente", "comprado"]))
+def listar_pendentes_paginado(
+    skip: int = Query(0, ge=0),
+    limit: int = Query(10, ge=1, le=100),
+    q: Optional[str] = Query(None, description="Nome do produto ou fornecedor"),
+    status: Optional[Literal["pendente", "comprado"]] = Query(None),
+    db: Session = Depends(get_db),
+):
+    status_filtrados = [status] if status else ["pendente", "comprado"]
+    consulta = consulta_com_orcamentos(db).filter(ListaCompras.status.in_(status_filtrados))
+    if q and q.strip():
+        termo = f"%{q.strip()}%"
+        consulta = consulta.filter(
+            or_(
+                ListaCompras.nome.ilike(termo),
+                ListaCompras.orcamentos.any(Orcamento.fornecedor.ilike(termo)),
+            )
+        )
     total = consulta.count()
-    items = consulta.offset(skip).limit(limit).all()
+    items = consulta.order_by(ListaCompras.id.asc()).offset(skip).limit(limit).all()
     return {"total": total, "items": items}
 
 
@@ -317,9 +357,11 @@ def buscar_item_compra(id: int, db: Session = Depends(get_db)):
 
 @router.post("/", response_model=ListaComprasResponse, status_code=201)
 def adicionar_item_compra(item: ListaComprasCreate, db: Session = Depends(get_db)):
+    if item.item_id is not None and db.get(Item, item.item_id) is None:
+        raise HTTPException(status_code=404, detail="Item do estoque não encontrado")
     novo_item = ListaCompras(**item.model_dump())
     db.add(novo_item)
-    db.commit()
+    salvar_item_compra(db)
     db.refresh(novo_item)
     return novo_item
 
@@ -338,11 +380,57 @@ def atualizar_item_compra(id: int, item: ListaComprasUpdate, db: Session = Depen
         db_item.data_compra = None
         
     for campo, valor in update_data.items():
+        # colunas obrigatórias: null explícito é ignorado em vez de estourar no banco
+        if valor is None and campo in ("nome", "quantidade", "status"):
+            continue
         setattr(db_item, campo, valor)
-        
-    db.commit()
+
+    salvar_item_compra(db)
     db.refresh(db_item)
     return db_item
+
+
+@router.post("/{id}/entregar", response_model=ListaComprasResponse)
+def entregar_item_compra(id: int, db: Session = Depends(get_db)):
+    """
+    Marca a compra como entregue e dá entrada no estoque na mesma transação.
+    Repetir a chamada não soma o estoque de novo.
+    """
+    agora = datetime.now(timezone.utc)
+    # Atualização condicional primeiro: só uma requisição consegue mudar o status
+    resultado = db.execute(
+        update(ListaCompras)
+        .where(ListaCompras.id == id, ListaCompras.status.in_(["pendente", "comprado"]))
+        .values(status="entregue", data_compra=func.coalesce(ListaCompras.data_compra, agora))
+    )
+    if resultado.rowcount == 0:
+        if db.get(ListaCompras, id) is None:
+            raise HTTPException(status_code=404, detail="Item não encontrado")
+        raise HTTPException(status_code=409, detail="Esta compra já foi entregue ou cancelada.")
+
+    compra = db.get(ListaCompras, id)
+    item = db.get(Item, compra.item_id) if compra.item_id else buscar_item_estoque_por_nome(db, compra.nome)
+    if item:
+        compra.item_id = item.id
+        db.execute(
+            update(Item)
+            .where(Item.id == item.id)
+            .values(quantidade=Item.quantidade + compra.quantidade)
+        )
+        db.refresh(item)
+        db.add(
+            Movimentacao(
+                item_id=item.id,
+                tipo="entrada",
+                quantidade=compra.quantidade,
+                quantidade_anterior=item.quantidade - compra.quantidade,
+                quantidade_resultante=item.quantidade,
+                observacao="Compra Entregue (Lista de Compras)",
+            )
+        )
+    db.commit()
+    db.refresh(compra)
+    return compra
 
 
 @router.post("/{id}/gerar-pdf")

@@ -3,7 +3,7 @@ import axios from 'axios';
 import type { HistoricoOrcamentosResponse, PedidoHistoricoOrcamento } from './types';
 import { formatarMoeda } from './types';
 import { formatarData } from '../../utils/formatters';
-import { obterToken } from '../../services/auth';
+import { abrirArquivo } from '../../utils/arquivos';
 import './HistoricoPrecosItem.css';
 
 interface HistoricoPrecosItemProps {
@@ -84,20 +84,12 @@ export function HistoricoPrecosItem({
     carregarHistorico(busca, itemId, novaPagina);
   };
 
-  const handleVisualizarPdf = async (e: React.MouseEvent, listaComprasId: number) => {
-    e.preventDefault();
+  const handleVisualizarPdf = async (listaComprasId: number) => {
     try {
-      const res = await axios.get(`/api/lista-compras/${listaComprasId}/pdf`, {
-        responseType: 'blob',
-      });
-      const file = new Blob([res.data], { type: 'application/pdf' });
-      const fileURL = URL.createObjectURL(file);
-      window.open(fileURL, '_blank');
-    } catch (err) {
-      console.warn('Falha no download direto por Blob, abrindo link com token:', err);
-      const token = obterToken();
-      const url = `/api/lista-compras/${listaComprasId}/pdf${token ? `?token=${encodeURIComponent(token)}` : ''}`;
-      window.open(url, '_blank');
+      await abrirArquivo(`/api/lista-compras/${listaComprasId}/pdf`);
+    } catch (error) {
+      console.error('Erro ao abrir PDF:', error);
+      setErro('Não foi possível abrir o PDF.');
     }
   };
 
@@ -340,22 +332,13 @@ export function HistoricoPrecosItem({
                         <h5>Comparativo das Cotações deste Pedido</h5>
                         <div className="order-details-actions">
                           {pedido.tem_pdf && (
-                            <a
-                              href={`/api/lista-compras/${pedido.lista_compras_id}/pdf${obterToken() ? `?token=${encodeURIComponent(obterToken()!)}` : ''}`}
-                              onClick={(e) => handleVisualizarPdf(e, pedido.lista_compras_id)}
-                              target="_blank"
-                              rel="noopener noreferrer"
+                            <button
+                              type="button"
+                              onClick={() => handleVisualizarPdf(pedido.lista_compras_id)}
                               className="btn btn-primary btn-view-pdf"
                               title="Visualizar e baixar PDF oficial do orçamento"
                             >
-                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                <polyline points="14 2 14 8 20 8"></polyline>
-                                <line x1="16" y1="13" x2="8" y2="13"></line>
-                                <line x1="16" y1="17" x2="8" y2="17"></line>
-                              </svg>
-                              <span>Visualizar PDF do Orçamento</span>
-                            </a>
+                                                          </button>
                           )}
                         </div>
                       </div>

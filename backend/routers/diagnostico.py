@@ -142,17 +142,17 @@ async def _gerar_stream_ping(ip: str, contagem: Optional[int] = None) -> AsyncGe
 
     except FileNotFoundError:
         yield f"data: {json.dumps({'linha': 'Erro: comando ping não encontrado no servidor.', 'status': 'erro'})}\n\n"
-    except asyncio.CancelledError:
-        if process:
-            try:
-                process.terminate()
-                await process.wait()
-            except Exception:
-                pass
-        raise
     except Exception as exc:
         logger.error(f"Erro ao executar ping para {ip}: {exc}", exc_info=True)
         yield f"data: {json.dumps({'linha': f'Erro durante a execução: {str(exc)}', 'status': 'erro'})}\n\n"
+    finally:
+        # cobre cancelamento, desconexão do cliente (GeneratorExit) e erros
+        if process and process.returncode is None:
+            try:
+                process.terminate()
+                await process.wait()
+            except ProcessLookupError:
+                pass
 
 
 @router.get("/ping")

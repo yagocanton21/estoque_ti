@@ -3,7 +3,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 import jwt
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 import logging
@@ -92,8 +92,9 @@ def verificar_credenciais(username: str, password: str) -> bool:
     if not username or not password:
         return False
 
-    usuario_valido = secrets.compare_digest(username.strip(), config_user)
-    senha_valida = secrets.compare_digest(password, config_pass)
+    # compare_digest só aceita str ASCII; em bytes funciona com acentos
+    usuario_valido = secrets.compare_digest(username.strip().encode("utf-8"), config_user.encode("utf-8"))
+    senha_valida = secrets.compare_digest(password.encode("utf-8"), config_pass.encode("utf-8"))
     return usuario_valido and senha_valida
 
 
@@ -127,18 +128,13 @@ def decodificar_token(token: str) -> Optional[dict]:
 
 
 def obter_usuario_logado(
-    request: Request,
     credenciais: Optional[HTTPAuthorizationCredentials] = Depends(security),
 ) -> str:
     """
-    Dependência FastAPI para verificar se a requisição possui um token JWT válido,
-    aceitando via header Authorization Bearer ou via query parameter 'token'.
+    Dependência FastAPI para verificar se a requisição possui um token JWT válido
+    no header Authorization Bearer. O token não é aceito na URL (ficaria em logs).
     """
-    token_str: Optional[str] = None
-    if credenciais and credenciais.credentials:
-        token_str = credenciais.credentials
-    elif "token" in request.query_params:
-        token_str = request.query_params.get("token")
+    token_str: Optional[str] = credenciais.credentials if credenciais else None
 
     if not token_str:
         raise HTTPException(

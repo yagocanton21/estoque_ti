@@ -6,7 +6,7 @@
 docker compose up --build
 ```
 
-- Frontend: http://localhost:5173
+- Frontend: http://localhost
 - API: http://localhost:8000
 - Documentação da API: http://localhost:8000/docs
 

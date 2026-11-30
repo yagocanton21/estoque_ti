@@ -8,6 +8,7 @@ import { ModalPing } from './ModalPing';
 import { KpisMaquinas } from './KpisMaquinas';
 import { FiltrosMaquinas } from './FiltrosMaquinas';
 import { CardMaquina } from './CardMaquina';
+import { baixarArquivo } from '../../utils/arquivos';
 import './KpisMaquinas.css';
 import './FiltrosMaquinas.css';
 import './CardMaquina.css';
@@ -164,8 +165,13 @@ export function MaquinasTab() {
     setPage(1);
   };
 
-  const handleExportarExcel = () => {
-    window.open('/api/relacao-ips/exportar', '_blank');
+  const handleExportarExcel = async () => {
+    try {
+      await baixarArquivo('/api/relacao-ips/exportar', 'relacao_ips.xlsx');
+    } catch (error) {
+      console.error('Erro ao exportar planilha:', error);
+      setFeedback({ type: 'error', text: 'Não foi possível exportar a planilha.' });
+    }
   };
 
   return (

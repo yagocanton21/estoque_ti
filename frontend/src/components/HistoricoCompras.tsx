@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import axios from 'axios';
 import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { formatarData, formatarMoeda } from '../utils/formatters';
-import { obterToken } from '../services/auth';
+import { abrirArquivo } from '../utils/arquivos';
 import './HistoricoCompras.css';
 
 interface ListaComprasItem {
@@ -104,20 +104,12 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
   const nextPage = () => setCurrentPage(p => Math.min(p + 1, totalPages));
   const prevPage = () => setCurrentPage(p => Math.max(p - 1, 1));
 
-  const handleVisualizarPdf = async (e: React.MouseEvent, itemId: number) => {
-    e.preventDefault();
+  const handleVisualizarPdf = async (itemId: number) => {
     try {
-      const res = await axios.get(`/api/lista-compras/${itemId}/pdf`, {
-        responseType: 'blob',
-      });
-      const file = new Blob([res.data], { type: 'application/pdf' });
-      const fileURL = URL.createObjectURL(file);
-      window.open(fileURL, '_blank');
-    } catch (err) {
-      console.warn('Falha no download direto por Blob, abrindo link com token:', err);
-      const token = obterToken();
-      const url = `/api/lista-compras/${itemId}/pdf${token ? `?token=${encodeURIComponent(token)}` : ''}`;
-      window.open(url, '_blank');
+      await abrirArquivo(`/api/lista-compras/${itemId}/pdf`);
+    } catch (error) {
+      console.error('Erro ao abrir PDF:', error);
+      setFeedback({ type: 'error', text: 'Não foi possível abrir o PDF.' });
     }
   };
 
@@ -217,16 +209,14 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
 
                   <div className="purchase-history-actions">
                     {item.tem_pdf && (
-                      <a
+                      <button
+                        type="button"
                         className="btn btn-primary"
-                        href={`/api/lista-compras/${item.id}/pdf${obterToken() ? `?token=${encodeURIComponent(obterToken()!)}` : ''}`}
-                        onClick={(e) => handleVisualizarPdf(e, item.id)}
-                        target="_blank"
-                        rel="noreferrer"
+                        onClick={() => handleVisualizarPdf(item.id)}
                         title={item.pdf_nome || 'Abrir PDF do orçamento'}
                       >
                         Ver PDF
-                      </a>
+                      </button>
                     )}
                     {item.link && (
                       <a className="btn btn-outline" href={item.link} target="_blank" rel="noreferrer">
