@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
-import type { ItemParaOrcamento, Orcamento } from './orcamento/types';
+import { DADOS_PDF_PADRAO, type ItemParaOrcamento, type Orcamento } from './orcamento/types';
 import { FormCotacao } from './orcamento/FormCotacao';
 import { FormDadosPdf } from './orcamento/FormDadosPdf';
 import { ListaComparativaCotacoes } from './orcamento/ListaComparativaCotacoes';
@@ -29,10 +29,10 @@ export function ModalOrcamento({ item, onClose, onSuccess, onError }: ModalOrcam
     link: string | null;
   } | null>(null);
 
-  const [cidade, setCidade] = useState('Bom Jesus dos Perdões');
-  const [solicitante, setSolicitante] = useState('Yago');
-  const [destinatario, setDestinatario] = useState('Julia / Katia');
-  const [assinatura, setAssinatura] = useState('Yago Canton.');
+  const [cidade, setCidade] = useState(DADOS_PDF_PADRAO.cidade);
+  const [solicitante, setSolicitante] = useState(DADOS_PDF_PADRAO.solicitante);
+  const [destinatario, setDestinatario] = useState(DADOS_PDF_PADRAO.destinatario);
+  const [assinatura, setAssinatura] = useState(DADOS_PDF_PADRAO.assinatura);
   const [salvando, setSalvando] = useState(false);
   const [exportandoPdf, setExportandoPdf] = useState(false);
   const [processandoId, setProcessandoId] = useState<number | null>(null);

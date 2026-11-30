@@ -39,7 +39,7 @@ class ListaComprasUpdate(BaseModel):
             raise ValueError("O nome do item deve ter pelo menos 2 caracteres.")
         return limpo
 
-from schemas.orcamento import OrcamentoResponse
+from schemas.orcamento import OrcamentoCreate, OrcamentoResponse
 
 class ListaComprasResponse(ListaComprasBase):
     id: int
@@ -57,6 +57,33 @@ class PaginatedListaComprasResponse(BaseModel):
     items: List[ListaComprasResponse]
 
 
+class CotacaoCreate(BaseModel):
+    """Quantidade e cotações (1 a 3) de um pedido, gravadas de uma só vez."""
+    quantidade: int = Field(default=1, gt=0, description="Quantidade deve ser maior que zero")
+    orcamentos: list[OrcamentoCreate] = Field(..., min_length=1, max_length=3)
+
+    @field_validator("orcamentos")
+    @classmethod
+    def validar_vencedor_unico(cls, valor: list[OrcamentoCreate]) -> list[OrcamentoCreate]:
+        if sum(o.selecionado for o in valor) > 1:
+            raise ValueError("Selecione apenas uma cotação vencedora.")
+        return valor
+
+
+class NovaCotacaoCreate(CotacaoCreate):
+    """Novo pedido da lista de compras já com as cotações."""
+    item_id: Optional[int] = Field(default=None, description="ID do item vinculado no estoque (opcional)")
+    nome: str = Field(..., min_length=2, max_length=200, description="Nome do item para comprar")
+
+    @field_validator("nome")
+    @classmethod
+    def validar_nome(cls, valor: str) -> str:
+        limpo = valor.strip()
+        if len(limpo) < 2:
+            raise ValueError("O nome do item deve ter pelo menos 2 caracteres.")
+        return limpo
+
+
 class PdfOrcamentoResponse(BaseModel):
     tem_pdf: bool
     pdf_nome: str
@@ -66,7 +93,7 @@ class PdfOrcamentoResponse(BaseModel):
 class GerarPdfOrcamentoRequest(BaseModel):
     cidade: str = Field(default="Bom Jesus dos Perdões", min_length=2, max_length=100)
     solicitante: str = Field(default="Yago", min_length=2, max_length=100)
-    destinatario: str = Field(default="Julia / Katia", min_length=2, max_length=100)
+    destinatario: str = Field(default="Katia / Nathally", min_length=2, max_length=100)
     assinatura: str = Field(default="Yago Canton.", min_length=2, max_length=100)
 
     @field_validator("cidade", "solicitante", "destinatario", "assinatura")

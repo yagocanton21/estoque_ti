@@ -181,7 +181,7 @@ def test_gerar_pdf_orcamento_no_servidor_sucesso_e_regras(client):
         json={
             "cidade": "Bom Jesus dos Perdões",
             "solicitante": "Carlos TI",
-            "destinatario": "Julia / Katia",
+            "destinatario": "Katia / Nathally",
             "assinatura": "Carlos TI Responsável",
         },
     )

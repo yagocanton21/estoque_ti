@@ -22,6 +22,7 @@ interface ListaComprasItem {
     preco_unitario: number;
     frete: number;
     selecionado: boolean;
+    link: string | null;
   }>;
 }
 
@@ -218,8 +219,8 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
                         Ver PDF
                       </button>
                     )}
-                    {item.link && (
-                      <a className="btn btn-outline" href={item.link} target="_blank" rel="noreferrer">
+                    {(item.orcamentos.find((o) => o.selecionado)?.link || item.link) && (
+                      <a className="btn btn-outline" href={item.orcamentos.find((o) => o.selecionado)?.link || item.link || ''} target="_blank" rel="noreferrer">
                         Abrir loja
                       </a>
                     )}
