@@ -5,7 +5,9 @@ import type { Equipamento, EquipamentoFormDados, TipoEquipamento } from './types
 import { ModalEquipamento } from './ModalEquipamento';
 import { ModalPing } from './ModalPing';
 import { CardEquipamento } from './CardEquipamento';
+import { PainelTotais } from './PainelTotais';
 import './CardMaquina.css';
+import './FiltrosMaquinas.css';
 
 interface EquipamentosTabProps {
   tipo: TipoEquipamento;
@@ -134,21 +136,31 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
 
   return (
     <div className="relacao-ips-page">
-      <div className="inventory-page-header">
-        <div>
-          <h2 style={{ fontSize: '1.4rem', margin: 0 }}>{tipo.nome}</h2>
-          <p>Equipamentos de rede cadastrados nesta categoria.</p>
-        </div>
-        <div className="inventory-total">
-          <strong>{total}</strong>
-          <span>{temFiltro ? 'resultados encontrados' : 'cadastrados'}</span>
-        </div>
+      <div className="maquinas-header">
+        <h2>{tipo.nome}</h2>
+        <PainelTotais
+          resultados={temFiltro ? total : null}
+          numeros={[
+            {
+              rotulo: 'Cadastrados',
+              valor: tipo.total,
+              cor: 'azul',
+              icone: <path d="M3 14h18v6H3zM7 17h.01M12 14V9M8.5 6.5a5 5 0 0 1 7 0M6 4a8.5 8.5 0 0 1 12 0" />,
+            },
+            {
+              rotulo: 'Locais',
+              valor: locais.length,
+              cor: 'roxo',
+              icone: <path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z" />,
+            },
+          ]}
+        />
       </div>
 
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-      <div className="inventory-toolbar" style={{ gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-        <div className="inventory-search" style={{ flex: '1', minWidth: '260px' }}>
+      <div className="inventory-toolbar maquinas-toolbar">
+        <div className="inventory-search">
           <input
             type="text"
             placeholder="Pesquisar nome, IP, MAC, modelo, local..."
@@ -175,8 +187,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
 
         {locais.length > 0 && (
           <select
-            className="btn btn-outline"
-            style={{ minWidth: '170px', background: 'rgba(0,0,0,0.2)' }}
+            className="btn btn-outline equip-local-select"
             value={localSelecionado}
             onChange={(e) => {
               setLocalSelecionado(e.target.value);
@@ -231,7 +242,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
           )}
         </div>
       ) : (
-        <div className="machine-list equip-list">
+        <div className="machine-list maquinas-list equip-list">
           <div className="machine-list-header">
             <span>Nome / IP</span>
             <span>Modelo / MAC</span>

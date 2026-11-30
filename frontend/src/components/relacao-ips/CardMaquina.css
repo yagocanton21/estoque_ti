@@ -416,14 +416,70 @@
 }
 
 /* telas menores: colunas empilhadas, como antes */
-@media (max-width: 1000px) {
+/* abaixo de 1200px as cinco colunas não cabem ao lado do menu */
+@media (max-width: 1200px) {
+  .maquinas-list .machine-list-header {
+    display: none;
+  }
+
   .maquinas-list .machine-list-row {
     grid-template-columns: 1fr 1fr;
+  }
+
+  .maquinas-list .ml-software {
+    grid-column: 1 / -1;
+  }
+
+  .maquinas-list .ml-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
   }
 }
 
 @media (max-width: 600px) {
   .maquinas-list .machine-list-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Equipamentos: mesmo desenho, com colunas próprias */
+.maquinas-list.equip-list .machine-list-header,
+.maquinas-list.equip-list .machine-list-row {
+  grid-template-columns: minmax(190px, 1.7fr) minmax(150px, 1.2fr) minmax(100px, 0.8fr) minmax(150px, 1.3fr) 140px;
+}
+
+.ml-mac {
+  font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+}
+
+.ml-notes {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.equip-local-select {
+  min-width: 170px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 1200px) {
+  .maquinas-list.equip-list .machine-list-header {
+    display: none;
+  }
+
+  .maquinas-list.equip-list .machine-list-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .maquinas-list.equip-list .machine-list-row {
     grid-template-columns: 1fr;
   }
 }

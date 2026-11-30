@@ -1,4 +1,5 @@
 import type { EstatisticasIps } from './types';
+import { PainelTotais, type Total } from './PainelTotais';
 
 interface KpisMaquinasProps {
   estatisticas: EstatisticasIps | null;
@@ -9,7 +10,7 @@ interface KpisMaquinasProps {
 export function KpisMaquinas({ estatisticas, resultados }: KpisMaquinasProps) {
   if (!estatisticas) return null;
 
-  const numeros = [
+  const numeros: Total[] = [
     {
       rotulo: 'Máquinas',
       valor: estatisticas.total_maquinas,
@@ -36,28 +37,5 @@ export function KpisMaquinas({ estatisticas, resultados }: KpisMaquinasProps) {
     },
   ];
 
-  return (
-    <>
-      {resultados !== null && (
-        <span className="kpi-results" role="status">
-          <strong>{resultados}</strong> {resultados === 1 ? 'resultado' : 'resultados'}
-        </span>
-      )}
-      <dl className="kpi-panel">
-        {numeros.map(({ rotulo, valor, cor, icone }) => (
-          <div key={rotulo} className={`kpi-item kpi-${cor}`}>
-            <span className="kpi-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {icone}
-              </svg>
-            </span>
-            <div>
-              <dt>{rotulo}</dt>
-              <dd>{valor}</dd>
-            </div>
-          </div>
-        ))}
-      </dl>
-    </>
-  );
+  return <PainelTotais numeros={numeros} resultados={resultados} />;
 }

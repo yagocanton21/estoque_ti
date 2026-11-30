@@ -456,3 +456,15 @@
   animation: spin 0.8s linear infinite;
 }
 
+/* Celular e tablet: na barra do topo fica só a engrenagem (o menu dela tem "Sair da Conta") */
+@media (max-width: 960px) {
+  .history-shortcuts > .topbar-user-badge,
+  .history-shortcuts > .btn-topbar-logout {
+    display: none !important; /* vence o display !important do botão */
+  }
+
+  .mobile-topbar > span {
+    display: inline;
+    white-space: nowrap;
+  }
+}
