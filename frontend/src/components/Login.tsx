@@ -33,7 +33,7 @@ export function Login({ onLoginSuccess }: LoginProps) {
       console.error('Falha no login:', err);
       if (err && typeof err === 'object' && 'response' in err) {
         const axErr = err as { response?: { status?: number; data?: { detail?: string } } };
-        if (axErr.response?.status === 401) {
+        if (axErr.response?.status === 401 || axErr.response?.status === 429) {
           setErro(axErr.response.data?.detail || 'Usuário ou senha incorretos.');
         } else {
           setErro('Não foi possível conectar ao servidor. Tente novamente.');

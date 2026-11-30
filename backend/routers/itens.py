@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
 import os
+import secrets
 from PIL import Image
 from sqlalchemy.orm import Session
 from database import get_db
@@ -13,6 +14,23 @@ class PaginatedItemResponse(BaseModel):
     total: int
     items: List[ItemResponse]
 router = APIRouter(prefix="/itens", tags=["Itens"])
+DIRETORIO_UPLOADS = "/data/uploads"
+
+
+def remover_foto_enviada(item_id: int, foto_url: str | None) -> None:
+    """
+    Apaga somente uma foto enviada para este item. foto_url vem do usuário,
+    então nunca é usada como caminho: vale só o nome do arquivo com o prefixo do item.
+    """
+    if not foto_url or not foto_url.startswith("/uploads/"):
+        return
+    nome = foto_url.removeprefix("/uploads/")
+    if "/" in nome or "\\" in nome or not nome.startswith(f"{item_id}_foto"):
+        return
+    try:
+        os.remove(os.path.join(DIRETORIO_UPLOADS, nome))
+    except (OSError, ValueError):
+        pass
 
 @router.get("/", response_model=list[ItemResponse])
 def listar_itens(db: Session = Depends(get_db)):
@@ -94,20 +112,15 @@ def atualizar_item(id: int, item: ItemCreate, db: Session = Depends(get_db)):
             status_code=400,
             detail="Para alterar a quantidade, use Ajuste de estoque e informe o motivo",
         )
+    foto_anterior = db_item.foto_url
     for campo, valor in item.model_dump().items():
         if campo == "quantidade":
             continue
-        if campo == "foto_url" and db_item.foto_url and db_item.foto_url.startswith("/uploads/"):
-            if valor != db_item.foto_url:
-                foto_path = os.path.join("/data", db_item.foto_url.lstrip("/"))
-                if os.path.exists(foto_path):
-                    try:
-                        os.remove(foto_path)
-                    except Exception:
-                        pass
         setattr(db_item, campo, valor)
     db.commit()
     db.refresh(db_item)
+    if db_item.foto_url != foto_anterior:
+        remover_foto_enviada(id, foto_anterior)
     return db_item
 
 from schemas.item import ItemCreate, ItemResponse, ItemHistoricoResponse
@@ -156,15 +169,7 @@ def deletar_item(id: int, db: Session = Depends(get_db)):
     # Se houver itens na lista de compras vinculados, desvincula
     db.query(ListaCompras).filter(ListaCompras.item_id == id).update({"item_id": None})
 
-    # Remove foto se existir
-    if db_item.foto_url:
-        foto_path = os.path.join("/data", db_item.foto_url.lstrip("/"))
-        if os.path.exists(foto_path):
-            try:
-                os.remove(foto_path)
-            except Exception:
-                pass
-
+    foto_url = db_item.foto_url
     db.delete(db_item)
     try:
         db.commit()
@@ -174,6 +179,8 @@ def deletar_item(id: int, db: Session = Depends(get_db)):
             status_code=409,
             detail="Este item possui movimentações registradas no histórico e não pode ser excluído para manter a auditoria.",
         )
+    # a foto só é apagada depois que a exclusão foi confirmada no banco
+    remover_foto_enviada(id, foto_url)
 
 @router.post("/{id}/foto", response_model=ItemResponse)
 def upload_foto_item(id: int, file: UploadFile = File(...), db: Session = Depends(get_db)):
@@ -184,10 +191,11 @@ def upload_foto_item(id: int, file: UploadFile = File(...), db: Session = Depend
     if not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="O arquivo deve ser uma imagem")
     
-    os.makedirs("/data/uploads", exist_ok=True)
-    # Garante extensão jpg
-    safe_filename = f"{id}_foto.jpg"
-    filepath = os.path.join("/data/uploads", safe_filename)
+    os.makedirs(DIRETORIO_UPLOADS, exist_ok=True)
+    # Garante extensão jpg; nome novo a cada envio para o navegador não exibir a foto antiga
+    safe_filename = f"{id}_foto_{secrets.token_hex(4)}.jpg"
+    filepath = os.path.join(DIRETORIO_UPLOADS, safe_filename)
+    foto_anterior = db_item.foto_url
     temp_filepath = f"{filepath}.tmp.{os.getpid()}_{id}"
     
     try:
@@ -201,6 +209,7 @@ def upload_foto_item(id: int, file: UploadFile = File(...), db: Session = Depend
         db_item.foto_url = f"/uploads/{safe_filename}"
         db.commit()
         db.refresh(db_item)
+        remover_foto_enviada(id, foto_anterior)
         return db_item
     except Exception as e:
         if os.path.exists(temp_filepath):

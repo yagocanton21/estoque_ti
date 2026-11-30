@@ -107,12 +107,12 @@ def test_persistencia_jwt_secret_key(tmp_path, monkeypatch):
     assert chave1 == chave2
 
 
-def test_autenticacao_via_query_param_token(unauthenticated_client):
+def test_token_na_query_string_e_recusado(unauthenticated_client):
     token, _ = criar_token_acesso("admin_teste")
     # Sem token -> 401
     resp_sem = unauthenticated_client.get("/itens/")
     assert resp_sem.status_code == 401
 
-    # Com token na query string (?token=...) -> 200 OK
-    resp_com = unauthenticated_client.get(f"/itens/?token={token}")
-    assert resp_com.status_code == 200
+    # Token na URL não é aceito (ficaria registrado em logs)
+    resp_url = unauthenticated_client.get(f"/itens/?token={token}")
+    assert resp_url.status_code == 401

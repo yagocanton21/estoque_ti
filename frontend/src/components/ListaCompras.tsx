@@ -33,6 +33,16 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
   // Filtros na lista de compras
   const [buscaLista, setBuscaLista] = useState('');
   const [filtroStatus, setFiltroStatus] = useState<'todos' | 'pendente' | 'comprado'>('todos');
+  const [termoBusca, setTermoBusca] = useState('');
+
+  // Espera o usuário parar de digitar antes de consultar a API
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setTermoBusca(buscaLista.trim());
+      setPage(1);
+    }, 300);
+    return () => window.clearTimeout(timeout);
+  }, [buscaLista]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -55,13 +65,28 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
     }
   }, []);
 
+  const buscarPagina = useCallback((pagina: number) => {
+    const params: Record<string, string | number> = {
+      skip: (pagina - 1) * itemsPerPage,
+      limit: itemsPerPage,
+    };
+    if (termoBusca) params.q = termoBusca;
+    if (filtroStatus !== 'todos') params.status = filtroStatus;
+    return axios.get<{ total: number; items: ListaComprasItem[] }>('/api/lista-compras/pendentes/paginado', { params });
+  }, [termoBusca, filtroStatus]);
+
+  const aplicarPagina = useCallback((pagina: number, dados: { total: number; items: ListaComprasItem[] }) => {
+    setLista(dados.items);
+    setTotal(dados.total);
+    // a página atual pode ter ficado vazia após uma entrega ou exclusão
+    if (dados.items.length === 0 && pagina > 1) setPage(pagina - 1);
+  }, []);
+
   const carregarLista = useCallback(async (pagina: number = page) => {
     setCarregando(true);
     try {
-      const skip = (pagina - 1) * itemsPerPage;
-      const res = await axios.get(`/api/lista-compras/pendentes/paginado?skip=${skip}&limit=${itemsPerPage}`);
-      setLista(res.data.items);
-      setTotal(res.data.total);
+      const res = await buscarPagina(pagina);
+      aplicarPagina(pagina, res.data);
       carregarMetricas();
     } catch (error) {
       console.error('Erro ao buscar lista de compras:', error);
@@ -69,17 +94,13 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
     } finally {
       setCarregando(false);
     }
-  }, [page, itemsPerPage, carregarMetricas]);
+  }, [page, buscarPagina, aplicarPagina, carregarMetricas]);
 
   useEffect(() => {
     let ativo = true;
-    const skip = (page - 1) * itemsPerPage;
-    axios
-      .get(`/api/lista-compras/pendentes/paginado?skip=${skip}&limit=${itemsPerPage}`)
+    buscarPagina(page)
       .then((res) => {
-        if (!ativo) return;
-        setLista(res.data.items);
-        setTotal(res.data.total);
+        if (ativo) aplicarPagina(page, res.data);
       })
       .catch((error) => {
         if (!ativo) return;
@@ -95,10 +116,9 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
     return () => {
       ativo = false;
     };
-  }, [page, itemsPerPage, carregarMetricas]);
+  }, [page, buscarPagina, aplicarPagina, carregarMetricas]);
 
   const avancarStatus = async (item: ListaComprasItem) => {
-    let finalItemId = item.item_id;
     setProcessandoId(item.id);
     const proximoStatus = item.status === 'pendente' ? 'comprado' : 'entregue';
     setFeedback({
@@ -107,39 +127,21 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
     });
 
     try {
-      if (!finalItemId) {
-        const normalizeName = (name: string) => name.trim().replace(/\s+/g, ' ').toLowerCase();
-        const nomeLimpo = normalizeName(item.nome);
-        const resBusca = await axios.get(`/api/itens/buscar?q=${encodeURIComponent(item.nome.trim().replace(/\s+/g, ' '))}`);
-        const itemEncontrado = resBusca.data.find((i: any) => normalizeName(i.nome) === nomeLimpo);
-        if (itemEncontrado) {
-          finalItemId = itemEncontrado.id;
-        }
+      let vinculadoAoEstoque = false;
+      if (proximoStatus === 'entregue') {
+        // status e entrada no estoque são gravados juntos pela API
+        const res = await axios.post<ListaComprasItem>(`/api/lista-compras/${item.id}/entregar`);
+        vinculadoAoEstoque = Boolean(res.data.item_id);
+      } else {
+        await axios.put(`/api/lista-compras/${item.id}`, { status: proximoStatus });
       }
-
-      if (proximoStatus === 'entregue' && finalItemId) {
-        await axios.post('/api/movimentacoes/', {
-          item_id: finalItemId,
-          tipo: 'entrada',
-          quantidade: item.quantidade,
-          observacao: 'Compra Entregue (Lista de Compras)',
-        });
-      }
-
-      await axios.put(`/api/lista-compras/${item.id}`, {
-        nome: item.nome,
-        quantidade: item.quantidade,
-        item_id: finalItemId,
-        status: proximoStatus,
-        link: item.link,
-      });
 
       await carregarLista();
 
       if (proximoStatus === 'entregue') {
         setFeedback({
           type: 'success',
-          text: finalItemId
+          text: vinculadoAoEstoque
             ? `“${item.nome}” entregue e adicionado ao estoque.`
             : `“${item.nome}” foi marcado como entregue (sem cadastro no estoque).`,
         });
@@ -193,23 +195,9 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
     }
   };
 
-  // Filtragem dos itens exibidos
-  const itensFiltrados = lista.filter((item) => {
-    if (filtroStatus !== 'todos' && item.status !== filtroStatus) {
-      return false;
-    }
-    if (buscaLista.trim()) {
-      const termo = buscaLista.toLowerCase();
-      const bateNome = item.nome.toLowerCase().includes(termo);
-      const bateFornecedor = item.orcamentos?.some((o) =>
-        o.fornecedor.toLowerCase().includes(termo)
-      );
-      return bateNome || bateFornecedor;
-    }
-    return true;
-  });
-
   const totalPages = Math.ceil(total / itemsPerPage);
+  const totalEmAndamento = metricas ? metricas.total_pendentes + metricas.total_comprados : total;
+  const filtrando = Boolean(buscaLista.trim()) || filtroStatus !== 'todos';
 
   return (
     <>
@@ -302,7 +290,7 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
           onClick={() => setAbaPrincipal('itens')}
         >
           <span>Itens para Compra</span>
-          {total > 0 && <span className="purchase-tab-badge">{total}</span>}
+          {totalEmAndamento > 0 && <span className="purchase-tab-badge">{totalEmAndamento}</span>}
         </button>
 
         <button
@@ -353,21 +341,21 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
                 <button
                   type="button"
                   className={`status-filter-pill ${filtroStatus === 'todos' ? 'active' : ''}`}
-                  onClick={() => setFiltroStatus('todos')}
+                  onClick={() => { setFiltroStatus('todos'); setPage(1); }}
                 >
-                  Todos ({total})
+                  Todos ({totalEmAndamento})
                 </button>
                 <button
                   type="button"
                   className={`status-filter-pill ${filtroStatus === 'pendente' ? 'active' : ''}`}
-                  onClick={() => setFiltroStatus('pendente')}
+                  onClick={() => { setFiltroStatus('pendente'); setPage(1); }}
                 >
                   Pendentes ({metricas?.total_pendentes ?? 0})
                 </button>
                 <button
                   type="button"
                   className={`status-filter-pill ${filtroStatus === 'comprado' ? 'active' : ''}`}
-                  onClick={() => setFiltroStatus('comprado')}
+                  onClick={() => { setFiltroStatus('comprado'); setPage(1); }}
                 >
                   A caminho ({metricas?.total_comprados ?? 0})
                 </button>
@@ -377,7 +365,7 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
             <div className="responsive-list">
               {carregando ? (
                 <p style={{ color: 'var(--text-muted)' }}>Carregando lista de compras...</p>
-              ) : itensFiltrados.length === 0 ? (
+              ) : lista.length === 0 ? (
                 <div className="purchase-empty-state">
                   <div className="purchase-empty-icon">
                     <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -387,18 +375,18 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
                     </svg>
                   </div>
                   <h3>
-                    {buscaLista.trim() || filtroStatus !== 'todos'
+                    {filtrando
                       ? 'Nenhum item encontrado para os filtros selecionados'
                       : 'Nenhum produto pendente'}
                   </h3>
                   <p>
-                    {buscaLista.trim() || filtroStatus !== 'todos'
+                    {filtrando
                       ? 'Tente ajustar os termos da pesquisa ou alterar o filtro de status.'
                       : 'Você não possui itens pendentes no momento. Adicione um novo produto pelo formulário acima.'}
                   </p>
                 </div>
               ) : (
-                itensFiltrados.map((item) => (
+                lista.map((item) => (
                   <CardItemCompra
                     key={item.id}
                     item={item}
@@ -413,7 +401,7 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
               )}
             </div>
 
-            {totalPages > 1 && !buscaLista && filtroStatus === 'todos' && (
+            {totalPages > 1 && (
               <div className="inventory-pagination">
                 <button
                   className="btn btn-outline"
