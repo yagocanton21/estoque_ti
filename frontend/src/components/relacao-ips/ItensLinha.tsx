@@ -1,25 +1,65 @@
-import { ehEnderecoIp } from './enderecoIp';
+import { extrairIps } from './enderecoIp';
+import type { StatusRegistro } from './statusRede';
+import { formatarData } from '../../utils/formatters';
 
 interface IpMaquinaProps {
   ip?: string | null;
   copiado: boolean;
   onCopiar: (ip: string) => void;
+  status?: StatusRegistro;
 }
 
-/** Segunda linha da primeira coluna: IP copiável, ou o texto do campo (ex.: nome da rede Wi-Fi). */
-export function IpLinha({ ip, copiado, onCopiar }: IpMaquinaProps) {
-  if (!ip || !ehEnderecoIp(ip)) {
+function PontoSituacao({ status }: { status?: StatusRegistro }) {
+  const situacao = status?.situacao ?? 'desconhecido';
+  const ultima = status?.ultima_resposta_em
+    ? ` Última resposta: ${formatarData(status.ultima_resposta_em)}.`
+    : '';
+  const texto = {
+    online: 'Online',
+    offline: `Sem resposta ao ping.${ultima || ' Nunca respondeu.'}`,
+    desconhecido: 'Ainda não verificado',
+    sem_ip: 'Sem IP',
+  }[situacao];
+
+  return <span className={`ml-dot ml-dot-${situacao}`} role="img" aria-label={texto} title={texto} />;
+}
+
+/** Segunda linha da primeira coluna: IPs copiáveis, ou o texto do campo (ex.: nome da rede Wi-Fi). */
+export function IpLinha({ ip, copiado, onCopiar, status }: IpMaquinaProps) {
+  const enderecos = extrairIps(ip);
+  if (enderecos.length === 0) {
     return (
       <span className="ml-secondary" title={ip || undefined}>
         {ip || 'Sem IP'}
       </span>
     );
   }
+
+  const conflitos = status?.conflitos ?? [];
   return (
-    <button type="button" className="ml-ip-text" onClick={() => onCopiar(ip)} title="Clique para copiar o IP">
-      <code>{ip}</code>
-      <span className="ml-ip-copy">{copiado ? '✓ copiado' : '⧉'}</span>
-    </button>
+    <span className="ml-ip-line">
+      <PontoSituacao status={status} />
+      {enderecos.map((endereco) => (
+        <button
+          key={endereco}
+          type="button"
+          className="ml-ip-text"
+          onClick={() => onCopiar(endereco)}
+          title="Clique para copiar o IP"
+        >
+          <code>{endereco}</code>
+          <span className="ml-ip-copy">{copiado ? '✓' : '⧉'}</span>
+        </button>
+      ))}
+      {conflitos.length > 0 && (
+        <span
+          className="ml-conflito"
+          title={conflitos.map((c) => `${c.ip} também em ${c.nome}`).join('\n')}
+        >
+          IP repetido
+        </span>
+      )}
+    </span>
   );
 }
 

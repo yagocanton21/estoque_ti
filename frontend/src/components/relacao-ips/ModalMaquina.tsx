@@ -1,3 +1,4 @@
+import { AvisoIpRepetido } from './AvisoIpRepetido';
 import { useState, useEffect } from 'react';
 import type { Maquina, MaquinaFormDados } from './types';
 import { formatarUsuarioAd } from './CardMaquina';
@@ -147,6 +148,7 @@ export function ModalMaquina({
                 autoComplete="off"
               />
               <small>IP estático ou atribuído pelo DHCP.</small>
+              <AvisoIpRepetido ip={formData.ip} categoria="maquina" id={maquinaParaEditar?.id} />
             </label>
 
             <label className="form-field" htmlFor="form-usuario">

@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import Response
 from sqlalchemy.orm import Session
@@ -6,6 +6,7 @@ from sqlalchemy import or_, func
 
 from database import get_db
 from models.maquina import Maquina
+from services.rede import ids_por_situacao
 from schemas.maquina import (
     MaquinaCreate,
     MaquinaUpdate,
@@ -31,6 +32,7 @@ def listar_maquinas(
     office: Optional[str] = Query(None, description="Filtrar por versão do Office"),
     antivirus: Optional[str] = Query(None, description="Filtrar por antivírus"),
     apenas_ativos: bool = Query(True, description="Filtrar apenas ativos"),
+    situacao: Optional[Literal["online", "offline", "conflito"]] = Query(None, description="Situação na rede"),
     skip: int = Query(0, ge=0),
     limit: int = Query(20, ge=1, le=200),
     db: Session = Depends(get_db),
@@ -67,6 +69,9 @@ def listar_maquinas(
                 func.lower(Maquina.observacoes).like(termo),
             )
         )
+
+    if situacao:
+        query = query.filter(Maquina.id.in_(ids_por_situacao(db, "maquina", situacao)))
 
     total = query.count()
     items = (

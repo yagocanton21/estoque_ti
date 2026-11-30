@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from sqlalchemy import or_, func
@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 
 from database import get_db
 from models.equipamento import Equipamento, TipoEquipamento
+from services.rede import ids_por_situacao
 from schemas.equipamento import (
     TipoEquipamentoCreate,
     TipoEquipamentoResponse,
@@ -109,6 +110,7 @@ def listar_equipamentos(
     tipo_id: int = Query(...),
     q: Optional[str] = Query(None),
     local: Optional[str] = Query(None),
+    situacao: Optional[Literal["online", "offline", "conflito"]] = Query(None, description="Situação na rede"),
     skip: int = Query(0, ge=0),
     limit: int = Query(25, ge=1, le=200),
     db: Session = Depends(get_db),
@@ -130,6 +132,9 @@ def listar_equipamentos(
                 func.lower(Equipamento.observacoes).like(termo),
             )
         )
+
+    if situacao:
+        query = query.filter(Equipamento.id.in_(ids_por_situacao(db, "equipamento", situacao)))
 
     total = query.count()
     items = (

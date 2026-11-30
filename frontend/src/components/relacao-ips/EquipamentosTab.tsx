@@ -6,6 +6,9 @@ import { ModalEquipamento } from './ModalEquipamento';
 import { ModalPing } from './ModalPing';
 import { CardEquipamento } from './CardEquipamento';
 import { PainelTotais } from './PainelTotais';
+import { useStatusRede, type FiltroSituacao } from './statusRede';
+import { totaisDaRede } from './totaisRede';
+import { formatarData } from '../../utils/formatters';
 import './CardMaquina.css';
 import './FiltrosMaquinas.css';
 
@@ -26,6 +29,8 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
   const limit = 25;
 
   const [busca, setBusca] = useState('');
+  const [situacao, setSituacao] = useState<FiltroSituacao | null>(null);
+  const rede = useStatusRede('equipamento', tipo.id);
   const [localSelecionado, setLocalSelecionado] = useState('');
   const [locais, setLocais] = useState<string[]>([]);
 
@@ -64,6 +69,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
       params.append('limit', String(limit));
       if (busca.trim()) params.append('q', busca.trim());
       if (localSelecionado) params.append('local', localSelecionado);
+      if (situacao) params.append('situacao', situacao);
       const res = await axios.get(`/api/equipamentos/?${params.toString()}`);
       setItens(res.data.items);
       setTotal(res.data.total);
@@ -74,7 +80,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
     } finally {
       setCarregando(false);
     }
-  }, [tipo.id, page, busca, localSelecionado]);
+  }, [tipo.id, page, busca, localSelecionado, situacao]);
 
   useEffect(() => {
     carregarLocais();
@@ -106,7 +112,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
         setFeedback({ type: 'success', text: `“${dados.nome}” cadastrado com sucesso.` });
       }
       setModalAberto(false);
-      await Promise.all([carregar(), carregarLocais()]);
+      await Promise.all([carregar(), carregarLocais(), rede.recarregar()]);
       onAlterado();
     } finally {
       setSalvando(false);
@@ -118,7 +124,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
     try {
       await axios.delete(`/api/equipamentos/${eq.id}`);
       setFeedback({ type: 'success', text: `"${eq.nome}" excluído com sucesso.` });
-      await Promise.all([carregar(), carregarLocais()]);
+      await Promise.all([carregar(), carregarLocais(), rede.recarregar()]);
       onAlterado();
     } catch (err) {
       console.error('Erro ao excluir equipamento:', err);
@@ -132,12 +138,15 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
     setTimeout(() => setIpCopiadoId(null), 2000);
   };
 
-  const temFiltro = Boolean(busca.trim()) || Boolean(localSelecionado);
+  const temFiltro = Boolean(busca.trim()) || Boolean(localSelecionado) || situacao !== null;
 
   return (
     <div className="relacao-ips-page">
       <div className="maquinas-header">
         <h2>{tipo.nome}</h2>
+        {rede.verificadoEm && (
+          <span className="kpi-verificado">Rede verificada em {formatarData(rede.verificadoEm)}</span>
+        )}
         <PainelTotais
           resultados={temFiltro ? total : null}
           numeros={[
@@ -147,6 +156,10 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
               cor: 'azul',
               icone: <path d="M3 14h18v6H3zM7 17h.01M12 14V9M8.5 6.5a5 5 0 0 1 7 0M6 4a8.5 8.5 0 0 1 12 0" />,
             },
+            ...totaisDaRede(rede.totais, situacao, (filtro) => {
+              setSituacao(filtro);
+              setPage(1);
+            }),
             {
               rotulo: 'Locais',
               valor: locais.length,
@@ -231,6 +244,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
               onClick={() => {
                 setBusca('');
                 setLocalSelecionado('');
+                setSituacao(null);
               }}
             >
               Limpar Filtros
@@ -254,6 +268,7 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
           {itens.map((eq) => (
             <CardEquipamento
               key={eq.id}
+              status={rede.porId.get(eq.id)}
               equipamento={eq}
               ipCopiadoId={ipCopiadoId}
               onCopiarIp={copiarIp}

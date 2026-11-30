@@ -55,10 +55,17 @@
 
 .kpi-azul .kpi-icon { color: #60a5fa; }
 .kpi-verde .kpi-icon { color: #34d399; }
+.kpi-vermelho .kpi-icon { color: #f87171; }
 .kpi-amarelo .kpi-icon { color: #fbbf24; }
 .kpi-roxo .kpi-icon { color: #c084fc; }
 
-.kpi-item dt {
+.kpi-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.kpi-label {
   color: var(--text-muted);
   font-size: 0.72rem;
   font-weight: 600;
@@ -66,8 +73,7 @@
   text-transform: uppercase;
 }
 
-.kpi-item dd {
-  margin: 0;
+.kpi-number {
   color: var(--text-main);
   font-size: 1.4rem;
   font-weight: 700;
@@ -91,4 +97,45 @@
   .kpi-item:nth-child(n + 3) {
     border-top: 1px solid rgba(255, 255, 255, 0.08);
   }
+}
+
+button.kpi-item {
+  border-top: none;
+  border-right: none;
+  border-bottom: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.kpi-item:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+button.kpi-item[aria-pressed='true'] {
+  background: rgba(0, 85, 255, 0.18);
+  box-shadow: inset 0 -3px 0 var(--accent-secondary);
+}
+
+/* seis cartões não cabem em uma linha em janelas menores */
+@media (min-width: 761px) and (max-width: 1250px) {
+  .kpi-panel {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .kpi-item:nth-child(3n + 1) {
+    border-left: none;
+  }
+
+  .kpi-item:nth-child(n + 4) {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+}
+
+.kpi-verificado {
+  color: var(--text-muted);
+  font-size: 0.82rem;
 }

@@ -1,8 +1,10 @@
 import type { Equipamento } from './types';
 import { BotaoPing, BotoesEdicao, IpLinha } from './ItensLinha';
-import { ehEnderecoIp } from './enderecoIp';
+import { extrairIps } from './enderecoIp';
+import type { StatusRegistro } from './statusRede';
 
 interface CardEquipamentoProps {
+  status?: StatusRegistro;
   equipamento: Equipamento;
   ipCopiadoId: number | null;
   onCopiarIp: (ip: string, id: number) => void;
@@ -13,19 +15,23 @@ interface CardEquipamentoProps {
 
 export function CardEquipamento({
   equipamento: eq,
+  status,
   ipCopiadoId,
   onCopiarIp,
   onPing,
   onEditar,
   onExcluir,
 }: CardEquipamentoProps) {
+  // com dois endereços no campo, o ping usa o primeiro
+  const [ip] = extrairIps(eq.ip);
+
   return (
     <div className="machine-list-row">
       <div className="ml-cell ml-machine">
         <strong className="ml-primary" title={eq.nome}>
           {eq.nome}
         </strong>
-        <IpLinha ip={eq.ip} copiado={ipCopiadoId === eq.id} onCopiar={(ip) => onCopiarIp(ip, eq.id)} />
+        <IpLinha status={status} ip={eq.ip} copiado={ipCopiadoId === eq.id} onCopiar={(ip) => onCopiarIp(ip, eq.id)} />
       </div>
 
       <div className="ml-cell">
@@ -48,7 +54,7 @@ export function CardEquipamento({
       </div>
 
       <div className="ml-cell ml-actions">
-        {onPing && ehEnderecoIp(eq.ip) && <BotaoPing ip={eq.ip!} onClick={() => onPing(eq.nome, eq.ip!)} />}
+        {onPing && ip && <BotaoPing ip={ip} onClick={() => onPing(eq.nome, ip)} />}
         <BotoesEdicao nome={eq.nome} onEditar={() => onEditar(eq)} onExcluir={() => onExcluir(eq)} />
       </div>
     </div>

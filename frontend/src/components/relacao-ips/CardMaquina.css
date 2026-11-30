@@ -483,3 +483,61 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Situação na rede */
+.ml-ip-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+  max-width: 100%;
+}
+
+.ml-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.ml-dot-online {
+  background: #34d399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.7);
+}
+
+.ml-dot-offline {
+  background: #f87171;
+}
+
+.ml-dot-desconhecido {
+  border: 2px solid var(--text-muted);
+}
+
+.ml-conflito {
+  padding: 0 0.4rem;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  border-radius: 5px;
+  color: #fbbf24;
+  font-size: 0.72rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ip-conflito-aviso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fde68a;
+  font-size: 0.8rem;
+}
+
+.form-field .ip-conflito-aviso span {
+  color: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+}

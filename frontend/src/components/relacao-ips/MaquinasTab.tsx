@@ -9,6 +9,9 @@ import { KpisMaquinas } from './KpisMaquinas';
 import { FiltrosMaquinas } from './FiltrosMaquinas';
 import { CardMaquina } from './CardMaquina';
 import { baixarArquivo } from '../../utils/arquivos';
+import { useStatusRede, type FiltroSituacao } from './statusRede';
+import { totaisDaRede } from './totaisRede';
+import { formatarData } from '../../utils/formatters';
 import './KpisMaquinas.css';
 import './FiltrosMaquinas.css';
 import './CardMaquina.css';
@@ -25,6 +28,8 @@ export function MaquinasTab() {
   const [limit, setLimit] = useState(25);
 
   const [busca, setBusca] = useState('');
+  const [situacao, setSituacao] = useState<FiltroSituacao | null>(null);
+  const rede = useStatusRede('maquina');
   const [setorSelecionado, setSetorSelecionado] = useState('');
   const [setoresDisponiveis, setSetoresDisponiveis] = useState<string[]>([]);
   const [soSelecionado, setSoSelecionado] = useState('');
@@ -86,6 +91,7 @@ export function MaquinasTab() {
         if (soSelecionado) params.append('sistema_operacional', soSelecionado);
         if (officeSelecionado) params.append('office', officeSelecionado);
         if (antivirusSelecionado) params.append('antivirus', antivirusSelecionado);
+        if (situacao) params.append('situacao', situacao);
 
         const res = await axios.get(`/api/relacao-ips/?${params.toString()}`);
         setMaquinas(res.data.items);
@@ -98,7 +104,7 @@ export function MaquinasTab() {
         setCarregando(false);
       }
     },
-    [page, busca, setorSelecionado, soSelecionado, officeSelecionado, antivirusSelecionado, limit]
+    [page, busca, setorSelecionado, soSelecionado, officeSelecionado, antivirusSelecionado, situacao, limit]
   );
 
   useEffect(() => {
@@ -124,7 +130,7 @@ export function MaquinasTab() {
       }
       setModalAberta(false);
       setMaquinaEmEdicao(null);
-      await Promise.all([carregarMaquinas(page), carregarMetadados()]);
+      await Promise.all([carregarMaquinas(page), carregarMetadados(), rede.recarregar()]);
     } finally {
       setSalvando(false);
     }
@@ -138,7 +144,7 @@ export function MaquinasTab() {
     try {
       await axios.delete(`/api/relacao-ips/${maquina.id}`);
       setFeedback({ type: 'success', text: `Máquina "${maquina.nome_maquina}" excluída com sucesso.` });
-      await Promise.all([carregarMaquinas(page), carregarMetadados()]);
+      await Promise.all([carregarMaquinas(page), carregarMetadados(), rede.recarregar()]);
     } catch (err) {
       console.error('Erro ao excluir máquina:', err);
       setFeedback({ type: 'error', text: 'Não foi possível excluir a máquina.' });
@@ -154,7 +160,7 @@ export function MaquinasTab() {
   };
 
   const filtrosAtivos = [setorSelecionado, soSelecionado, officeSelecionado, antivirusSelecionado].filter(Boolean).length;
-  const temFiltro = Boolean(busca.trim()) || filtrosAtivos > 0;
+  const temFiltro = Boolean(busca.trim()) || filtrosAtivos > 0 || situacao !== null;
 
   const limparFiltros = () => {
     setBusca('');
@@ -162,6 +168,7 @@ export function MaquinasTab() {
     setSoSelecionado('');
     setOfficeSelecionado('');
     setAntivirusSelecionado('');
+    setSituacao(null);
     setPage(1);
   };
 
@@ -178,7 +185,17 @@ export function MaquinasTab() {
     <div className="relacao-ips-page">
       <div className="maquinas-header">
         <h2>Máquinas</h2>
-        <KpisMaquinas estatisticas={estatisticas} resultados={temFiltro ? total : null} />
+        {rede.verificadoEm && (
+          <span className="kpi-verificado">Rede verificada em {formatarData(rede.verificadoEm)}</span>
+        )}
+        <KpisMaquinas
+          estatisticas={estatisticas}
+          resultados={temFiltro ? total : null}
+          rede={totaisDaRede(rede.totais, situacao, (filtro) => {
+            setSituacao(filtro);
+            setPage(1);
+          })}
+        />
       </div>
 
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
@@ -263,6 +280,7 @@ export function MaquinasTab() {
           {maquinas.map((m) => (
             <CardMaquina
               key={m.id}
+              status={rede.porId.get(m.id)}
               maquina={m}
               ipCopiadoId={ipCopiadoId}
               onCopiarIp={handleCopiarIp}

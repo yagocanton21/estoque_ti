@@ -11,6 +11,8 @@ services:
       # as variáveis abaixo (opcionais, via .env) sobrepõem os tokens do arquivo.
       BACKUP_INGEST_TOKEN: ${BACKUP_INGEST_TOKEN:-}
       BACKUP_ADMIN_TOKEN: ${BACKUP_ADMIN_TOKEN:-}
+      # intervalo do ping das máquinas e equipamentos (0 desliga)
+      PING_CHECK_MINUTES: ${PING_CHECK_MINUTES:-5}
     ports:
       - "8000:8000"
     volumes:

@@ -51,6 +51,10 @@ O backup usa a API de backup do SQLite, executa `PRAGMA integrity_check` e salva
 
 Antes de uma restauração, pare a API e preserve uma cópia do banco atual. Nunca substitua `data/estoque.db` enquanto o contêiner estiver escrevendo nele.
 
+## Situação da rede
+
+A API faz ping nas máquinas e nos equipamentos cadastrados a cada 5 minutos (`PING_CHECK_MINUTES` no `.env`, `0` desliga). A Relação de IPs mostra quem está online, quem não respondeu e os endereços repetidos. Computadores com firewall bloqueando ping aparecem como sem resposta mesmo ligados.
+
 ## Painel de backups (Cobian + Duplicati)
 
 A aba **Backups** acompanha o Cobian Reflector dos servidores e o Duplicati das máquinas. A Visão Geral mostra um resumo e o menu mostra quantos backups estão com problema. A API verifica atrasos e agentes parados a cada 15 minutos (`BACKUP_CHECK_MINUTES`, `0` desliga).

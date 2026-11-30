@@ -4,8 +4,11 @@ import './KpisMaquinas.css';
 export interface Total {
   rotulo: string;
   valor: number;
-  cor: 'azul' | 'verde' | 'amarelo' | 'roxo';
+  cor: 'azul' | 'verde' | 'vermelho' | 'amarelo' | 'roxo';
   icone: ReactNode;
+  /** Com onClick, o cartão vira um botão de filtro. */
+  onClick?: () => void;
+  ativo?: boolean;
 }
 
 interface PainelTotaisProps {
@@ -22,21 +25,39 @@ export function PainelTotais({ numeros, resultados }: PainelTotaisProps) {
           <strong>{resultados}</strong> {resultados === 1 ? 'resultado' : 'resultados'}
         </span>
       )}
-      <dl className="kpi-panel">
-        {numeros.map(({ rotulo, valor, cor, icone }) => (
-          <div key={rotulo} className={`kpi-item kpi-${cor}`}>
-            <span className="kpi-icon" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                {icone}
-              </svg>
-            </span>
-            <div>
-              <dt>{rotulo}</dt>
-              <dd>{valor}</dd>
+      <div className="kpi-panel">
+        {numeros.map(({ rotulo, valor, cor, icone, onClick, ativo }) => {
+          const conteudo = (
+            <>
+              <span className="kpi-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  {icone}
+                </svg>
+              </span>
+              <span className="kpi-text">
+                <span className="kpi-label">{rotulo}</span>
+                <strong className="kpi-number">{valor}</strong>
+              </span>
+            </>
+          );
+          return onClick ? (
+            <button
+              key={rotulo}
+              type="button"
+              className={`kpi-item kpi-${cor}`}
+              onClick={onClick}
+              aria-pressed={ativo}
+              title={ativo ? 'Remover filtro' : `Mostrar somente: ${rotulo}`}
+            >
+              {conteudo}
+            </button>
+          ) : (
+            <div key={rotulo} className={`kpi-item kpi-${cor}`}>
+              {conteudo}
             </div>
-          </div>
-        ))}
-      </dl>
+          );
+        })}
+      </div>
     </>
   );
 }
