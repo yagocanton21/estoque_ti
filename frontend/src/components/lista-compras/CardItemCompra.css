@@ -1,71 +1,88 @@
-/* ==========================================================================
-   Card do Item de Compra - Design Minimalista & Elegante
-   ========================================================================== */
-
-.purchase-item-card {
-  position: relative;
-  display: flex;
+/* Lista de compras: uma linha por pedido, no mesmo desenho da Relação de IPs */
+.compra-linha {
+  display: grid;
+  grid-template-columns: minmax(180px, 1.6fr) minmax(120px, 1fr) 130px 410px;
+  gap: 1rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-  padding: 1.1rem 1.4rem;
-  margin-bottom: 0.75rem;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.025);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  padding: 0 1.1rem;
 }
 
-.purchase-item-card:hover {
-  background: rgba(255, 255, 255, 0.045);
-  border-color: rgba(255, 255, 255, 0.14);
-  transform: translateY(-1px);
+.compras-lista-titulos {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-/* Indicador lateral sutil de status */
-.purchase-item-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
+/* largura dos botões e ícones, para o título alinhar com as linhas */
+.compra-titulo-acoes {
+  text-align: right;
 }
 
-.purchase-item-card.is-pending::before {
-  background-color: #f59e0b;
+.compra-item {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid #f59e0b;
+  border-radius: 12px;
+  background: var(--bg-card);
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.purchase-item-card.is-bought::before {
-  background-color: #38bdf8;
+.compra-item.is-bought {
+  border-left-color: #38bdf8;
 }
 
-/* Conteúdo da esquerda */
-.purchase-item-content {
-  flex: 1 1 auto;
-  min-width: 0;
+.compra-item:hover {
+  background: rgba(0, 85, 255, 0.06);
+}
+
+.compra-celula {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  align-items: flex-start;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
-/* Linha 1: Título e Status */
-.purchase-item-title-row {
+.compra-situacao {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 0.65rem 0.85rem;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+  margin-top: 0.15rem;
 }
 
-.purchase-item-title {
+.compra-situacao > span:not(.status-pill),
+.compra-celula > span {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.compra-produto h3,
+.compra-fornecedor strong {
+  max-width: 100%;
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: #f8fafc;
-  letter-spacing: -0.01em;
+  color: var(--text-main);
   overflow-wrap: anywhere;
+}
+
+.compra-produto h3 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.compra-fornecedor strong {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.compra-total strong {
+  color: #34d399;
+  font-size: 1.05rem;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* Pílula de Status discreta */
@@ -109,38 +126,16 @@
   box-shadow: 0 0 6px rgba(56, 189, 248, 0.6);
 }
 
-/* Linha 2: Quantidade */
-.purchase-item-meta-row {
+/* Ações */
+.compra-acoes {
   display: flex;
+  justify-content: flex-end;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.85rem;
-}
-
-.meta-label {
-  color: #64748b;
-  font-size: 0.82rem;
-}
-
-.meta-value {
-  color: #e2e8f0;
-  font-weight: 600;
-}
-
-/* Bloco de Ações (Direita) */
-.purchase-item-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  flex-shrink: 0;
-}
-
-.purchase-buttons-stack {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
   gap: 0.45rem;
-  min-width: 170px;
+}
+
+.compra-acoes svg {
+  flex-shrink: 0;
 }
 
 /* Botão Orçamentos */
@@ -149,7 +144,6 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  width: 100%;
   height: 34px;
   padding: 0 0.85rem;
   border-radius: 7px;
@@ -187,11 +181,11 @@
 
 /* Botão de Status (Marcar Comprado / Dar Entrada) */
 .btn-purchase-status {
+  min-width: 170px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  width: 100%;
   height: 34px;
   padding: 0 0.85rem;
   border-radius: 7px;
@@ -234,13 +228,7 @@
   cursor: not-allowed;
 }
 
-/* Ícones de Ação Rápida (Editar e Excluir empilhados perfeitamente ao lado) */
-.purchase-icons-stack {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 0.45rem;
-}
+/* Editar e excluir */
 
 .quick-icon-btn {
   display: inline-flex;
@@ -275,20 +263,40 @@
   cursor: not-allowed;
 }
 
-/* Responsividade */
-@media (max-width: 700px) {
-  .purchase-item-card {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.95rem;
+/* abaixo de 1250px as cinco colunas não cabem ao lado do menu */
+@media (max-width: 1250px) {
+  .compras-lista-titulos {
+    display: none;
   }
 
-  .purchase-item-actions {
-    width: 100%;
-    justify-content: space-between;
+  .compra-item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.8rem 1.2rem;
   }
 
-  .purchase-buttons-stack {
-    flex: 1 1 auto;
+  .compra-produto {
+    grid-column: 1 / -1;
+  }
+
+  .compra-acoes {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 600px) {
+  .compra-acoes {
+    flex-wrap: wrap;
+  }
+
+  .btn-quote-manage,
+  .btn-purchase-status {
+    flex: 1 1 100%;
+    height: 40px;
+  }
+
+  .compra-acoes .quick-icon-btn {
+    flex: 1;
+    height: 40px;
   }
 }

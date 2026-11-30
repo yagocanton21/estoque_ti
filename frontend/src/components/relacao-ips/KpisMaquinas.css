@@ -110,6 +110,11 @@ button.kpi-item {
   cursor: pointer;
 }
 
+/* o primeiro cartão clicável não herda a borda padrão do botão */
+button.kpi-item:first-child {
+  border-left: none;
+}
+
 button.kpi-item:hover {
   background: rgba(255, 255, 255, 0.05);
 }

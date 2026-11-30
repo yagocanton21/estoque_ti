@@ -1,86 +1,73 @@
 /* ==========================================================================
-   Lista de Compras - Container, Métricas e Toolbar
+   Lista de Compras - Cabeçalho, Totais, Abas e Busca
    ========================================================================== */
 
-/* Métricas no Topo */
-.purchase-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 1rem;
+.compras-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 2rem 0 1.25rem;
+}
+
+.compras-header h1 {
+  margin-bottom: 0.35rem;
+}
+
+.compras-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.compras-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.compras-totais {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
   margin-bottom: 1.5rem;
 }
 
-.purchase-metric-card {
-  display: flex;
-  align-items: center;
-  gap: 1.15rem;
-  padding: 1.15rem 1.25rem;
-  border-radius: 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--glass-border);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(10px);
-  transition: transform 0.2s ease, border-color 0.2s ease;
+/* quatro cartões: duas colunas em janelas médias */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .compras-totais .kpi-panel {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compras-totais .kpi-item:nth-child(odd) {
+    border-left: none;
+  }
+
+  .compras-totais .kpi-item:nth-child(even) {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .compras-totais .kpi-item:nth-child(n + 3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
 }
 
-.purchase-metric-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.15);
-}
+/* o valor em reais precisa caber em meia tela de celular */
+@media (max-width: 480px) {
+  .compras-totais .kpi-icon {
+    display: none;
+  }
 
-.metric-icon-wrap {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  flex-shrink: 0;
-}
+  .compras-totais .kpi-number {
+    font-size: 1.2rem;
+  }
 
-.metric-icon-wrap.pending {
-  background: rgba(245, 158, 11, 0.15);
-  color: #fbbf24;
-  border: 1px solid rgba(245, 158, 11, 0.25);
-}
-
-.metric-icon-wrap.bought {
-  background: rgba(56, 189, 248, 0.15);
-  color: #38bdf8;
-  border: 1px solid rgba(56, 189, 248, 0.25);
-}
-
-.metric-icon-wrap.estimated {
-  background: rgba(16, 185, 129, 0.15);
-  color: #34d399;
-  border: 1px solid rgba(16, 185, 129, 0.25);
-}
-
-.metric-icon-wrap.delivered {
-  background: rgba(168, 85, 247, 0.15);
-  color: #c084fc;
-  border: 1px solid rgba(168, 85, 247, 0.25);
-}
-
-.metric-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
-}
-
-.metric-label {
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  letter-spacing: 0.04em;
-  font-weight: 600;
-}
-
-.metric-number {
-  font-size: 1.45rem;
-  font-weight: 700;
-  color: var(--text-main);
-  line-height: 1.2;
+  .compras-header-actions,
+  .compras-header-actions .btn {
+    width: 100%;
+  }
 }
 
 /* Abas de Navegação Principais */
@@ -141,44 +128,35 @@
   font-weight: 700;
 }
 
-/* Barra de Filtros e Ferramentas */
-.purchase-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-  margin-bottom: 1.25rem;
-}
-
-.purchase-filter-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.status-filter-pill {
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
-  color: var(--text-muted);
-  font-size: 0.82rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.status-filter-pill:hover {
-  background: rgba(255, 255, 255, 0.08);
+.compras-busca {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 1rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
   color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
 }
 
-.status-filter-pill.active {
-  background: rgba(0, 85, 255, 0.2);
-  border-color: var(--accent-secondary);
-  color: #60a5fa;
-  font-weight: 600;
+.compras-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .purchase-nav-tabs {
+    overflow-x: auto;
+  }
+
+  .purchase-nav-tab {
+    padding: 0.65rem 0.6rem;
+    font-size: 0.85rem;
+  }
 }
 
 /* Estado Vazio */
