@@ -1,65 +1,41 @@
 import type { EstatisticasIps } from './types';
+import { PainelTotais, type Total } from './PainelTotais';
 
 interface KpisMaquinasProps {
   estatisticas: EstatisticasIps | null;
+  /** Total encontrado quando há busca ou filtro; null sem filtro. */
+  resultados: number | null;
 }
 
-export function KpisMaquinas({ estatisticas }: KpisMaquinasProps) {
+export function KpisMaquinas({ estatisticas, resultados }: KpisMaquinasProps) {
   if (!estatisticas) return null;
 
-  return (
-    <div className="kpi-grid" style={{ marginBottom: '1.5rem' }}>
-      <div className="card kpi-card">
-        <div
-          className="kpi-icon-wrap"
-          style={{ background: 'rgba(0, 85, 255, 0.15)', color: 'var(--accent-secondary)' }}
-        >
-          💻
-        </div>
-        <div>
-          <span className="kpi-label">Total de Máquinas</span>
-          <strong className="kpi-value">{estatisticas.total_maquinas}</strong>
-        </div>
-      </div>
+  const numeros: Total[] = [
+    {
+      rotulo: 'Máquinas',
+      valor: estatisticas.total_maquinas,
+      cor: 'azul',
+      icone: <path d="M4 5h16v11H4zM2 20h20" />,
+    },
+    {
+      rotulo: 'IPs atribuídos',
+      valor: estatisticas.total_com_ip,
+      cor: 'verde',
+      icone: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" />,
+    },
+    {
+      rotulo: 'Usuários no AD',
+      valor: estatisticas.total_com_ad,
+      cor: 'amarelo',
+      icone: <path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0" />,
+    },
+    {
+      rotulo: 'Setores',
+      valor: estatisticas.total_setores,
+      cor: 'roxo',
+      icone: <path d="M5 21V4h10v17M15 9h4v12M3 21h18M8 8h4M8 12h4M8 16h4" />,
+    },
+  ];
 
-      <div className="card kpi-card">
-        <div
-          className="kpi-icon-wrap"
-          style={{ background: 'rgba(16, 185, 129, 0.15)', color: 'var(--accent-success)' }}
-        >
-          🌐
-        </div>
-        <div>
-          <span className="kpi-label">IPs Atribuídos</span>
-          <strong className="kpi-value">{estatisticas.total_com_ip}</strong>
-        </div>
-      </div>
-
-      <div className="card kpi-card">
-        <div
-          className="kpi-icon-wrap"
-          style={{ background: 'rgba(245, 158, 11, 0.15)', color: 'var(--accent-warning)' }}
-        >
-          👤
-        </div>
-        <div>
-          <span className="kpi-label">Usuários no AD</span>
-          <strong className="kpi-value">{estatisticas.total_com_ad}</strong>
-        </div>
-      </div>
-
-      <div className="card kpi-card">
-        <div
-          className="kpi-icon-wrap"
-          style={{ background: 'rgba(168, 85, 247, 0.15)', color: '#a855f7' }}
-        >
-          🏢
-        </div>
-        <div>
-          <span className="kpi-label">Setores Mapeados</span>
-          <strong className="kpi-value">{estatisticas.total_setores}</strong>
-        </div>
-      </div>
-    </div>
-  );
+  return <PainelTotais numeros={numeros} resultados={resultados} />;
 }

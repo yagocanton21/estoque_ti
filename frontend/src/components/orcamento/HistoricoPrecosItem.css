@@ -132,6 +132,7 @@
 }
 
 .kpi-value {
+  line-height: 1.2;
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--text-main);

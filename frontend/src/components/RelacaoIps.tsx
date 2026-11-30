@@ -3,6 +3,7 @@ import axios from 'axios';
 import type { TipoEquipamento } from './relacao-ips/types';
 import { MaquinasTab } from './relacao-ips/MaquinasTab';
 import { EquipamentosTab } from './relacao-ips/EquipamentosTab';
+import { SeletorCategoria } from './relacao-ips/SeletorCategoria';
 import './relacao-ips/RelacaoIps.css';
 
 const ABA_MAQUINAS = 'maquinas';
@@ -88,6 +89,17 @@ export function RelacaoIps() {
           <p>Máquinas, coletores, access points, roteadores e demais equipamentos da rede.</p>
         </div>
       </div>
+
+      {/* Celular: lista suspensa no lugar das abas */}
+      <SeletorCategoria
+        tipos={tipos}
+        valor={tipoAtivo ? abaAtiva : ABA_MAQUINAS}
+        valorMaquinas={ABA_MAQUINAS}
+        onSelecionar={setAbaAtiva}
+        onNova={() => setNovoTipo('')}
+        onRenomear={tipoAtivo ? renomearTipo : undefined}
+        onExcluir={tipoAtivo ? excluirTipo : undefined}
+      />
 
       <div className="ips-tabs" role="tablist" aria-label="Categorias da Relação de IPs">
         <button

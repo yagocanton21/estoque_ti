@@ -212,15 +212,6 @@ function App() {
         </button>
         <img src="/logo.png" alt="" className="mobile-logo-image" />
         <span>Estoque TI</span>
-        <button
-          type="button"
-          className="btn btn-outline"
-          onClick={handleLogout}
-          title="Sair do sistema"
-          style={{ marginLeft: 'auto', padding: '0.4rem 0.75rem', fontSize: '0.8rem' }}
-        >
-          Sair
-        </button>
       </header>
 
       <div className="history-shortcuts">
