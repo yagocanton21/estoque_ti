@@ -1,3 +1,4 @@
+import { AvisoIpRepetido } from './AvisoIpRepetido';
 import { useState, useEffect } from 'react';
 import type { Equipamento, EquipamentoFormDados, TipoEquipamento } from './types';
 
@@ -136,6 +137,7 @@ export function ModalEquipamento({
                 onChange={(e) => setForm({ ...form, ip: e.target.value })}
                 autoComplete="off"
               />
+              <AvisoIpRepetido ip={form.ip} categoria="equipamento" id={emEdicao?.id} />
             </label>
 
             <label className="form-field" htmlFor="eq-modelo">

@@ -2,9 +2,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
-from routers import itens, movimentacoes, lista_compras, emprestimos, relacao_ips, equipamentos, backups, auth, diagnostico
+from routers import itens, movimentacoes, lista_compras, emprestimos, relacao_ips, equipamentos, backups, auth, diagnostico, rede
 from services.auth import obter_usuario_logado
 from services.backups import iniciar_verificacao_periodica, parar_verificacao_periodica
+from services.rede import iniciar_monitoramento, parar_monitoramento
 from fastapi.middleware.cors import CORSMiddleware
 import os
 
@@ -15,7 +16,10 @@ os.makedirs("/data/uploads", exist_ok=True)
 async def ciclo_de_vida(app: FastAPI):
     # verificação de atrasos/agentes parados do painel de backups (antes era um timer systemd)
     iniciar_verificacao_periodica()
+    # ping periódico das máquinas e equipamentos cadastrados
+    iniciar_monitoramento()
     yield
+    parar_monitoramento()
     parar_verificacao_periodica()
 
 
@@ -45,5 +49,6 @@ app.include_router(emprestimos.router, dependencies=auth_guard)
 app.include_router(relacao_ips.router, dependencies=auth_guard)
 app.include_router(equipamentos.router, dependencies=auth_guard)
 app.include_router(diagnostico.router, dependencies=auth_guard)
+app.include_router(rede.router, dependencies=auth_guard)
 app.include_router(backups.router)
 app.include_router(auth.router)

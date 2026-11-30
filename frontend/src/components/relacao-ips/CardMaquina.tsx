@@ -1,8 +1,10 @@
 import type { Maquina } from './types';
 import { BotaoPing, BotoesEdicao, IpLinha } from './ItensLinha';
-import { ehEnderecoIp } from './enderecoIp';
+import { extrairIps } from './enderecoIp';
+import type { StatusRegistro } from './statusRede';
 
 interface CardMaquinaProps {
+  status?: StatusRegistro;
   maquina: Maquina;
   ipCopiadoId: number | null;
   onCopiarIp: (ip: string, id: number) => void;
@@ -41,6 +43,7 @@ function simplificarNomeOffice(office?: string | null): string {
 
 export function CardMaquina({
   maquina: m,
+  status,
   ipCopiadoId,
   onCopiarIp,
   onPing,
@@ -49,7 +52,8 @@ export function CardMaquina({
 }: CardMaquinaProps) {
   const usuarioAdLimpo = formatarUsuarioAd(m.usuario_ad);
 
-  const ipValido = ehEnderecoIp(m.ip);
+  // com dois endereços no campo, as ações usam o primeiro
+  const [ip] = extrairIps(m.ip);
   const complemento = [simplificarNomeOffice(m.office), m.antivirus].filter(Boolean).join(' · ');
 
   return (
@@ -58,7 +62,7 @@ export function CardMaquina({
         <strong className="ml-primary" title={m.nome_maquina}>
           {m.nome_maquina}
         </strong>
-        <IpLinha ip={m.ip} copiado={ipCopiadoId === m.id} onCopiar={(ip) => onCopiarIp(ip, m.id)} />
+        <IpLinha status={status} ip={m.ip} copiado={ipCopiadoId === m.id} onCopiar={(ip) => onCopiarIp(ip, m.id)} />
       </div>
 
       <div className="ml-cell ml-user">
@@ -84,16 +88,16 @@ export function CardMaquina({
       </div>
 
       <div className="ml-cell ml-actions">
-        {ipValido && (
+        {ip && (
           <>
             <a
-              href={`vnc://${m.ip}`}
+              href={`vnc://${ip}`}
               className="btn btn-sm vnc-button"
-              title={`Abrir UltraVNC para conectar em ${m.ip}`}
+              title={`Abrir UltraVNC para conectar em ${ip}`}
             >
               Acessar
             </a>
-            {onPing && <BotaoPing ip={m.ip!} onClick={() => onPing(m.nome_maquina, m.ip!)} />}
+            {onPing && <BotaoPing ip={ip} onClick={() => onPing(m.nome_maquina, ip)} />}
           </>
         )}
         <BotoesEdicao nome={m.nome_maquina} onEditar={() => onEditar(m)} onExcluir={() => onExcluir(m)} />
