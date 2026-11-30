@@ -93,6 +93,13 @@ export interface SugestaoItemCotado {
   ultimo_preco: number | null;
 }
 
+export const DADOS_PDF_PADRAO = {
+  cidade: 'Bom Jesus dos Perdões',
+  solicitante: 'Yago',
+  destinatario: 'Katia / Nathally',
+  assinatura: 'Yago Canton.',
+};
+
 export function converterMoeda(valor: string): number {
   if (!valor) return NaN;
   const texto = valor.replace(/r\$/gi, '').trim().replace(/\s/g, '');

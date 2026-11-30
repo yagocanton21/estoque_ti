@@ -13,6 +13,8 @@ from schemas.lista_compras import (
     PaginatedListaComprasResponse,
     PdfOrcamentoResponse,
     GerarPdfOrcamentoRequest,
+    CotacaoCreate,
+    NovaCotacaoCreate,
 )
 from schemas.orcamento import (
     OrcamentoCreate,
@@ -80,6 +82,16 @@ def buscar_item_estoque_por_nome(db: Session, nome: str) -> Item | None:
         if normalizar(nome_item) == alvo:
             return db.get(Item, item_id)
     return None
+
+
+def montar_orcamentos(cotacao: CotacaoCreate) -> list[Orcamento]:
+    """Converte as cotações recebidas; sem vencedora marcada, vale a de menor total."""
+    agora = datetime.now(timezone.utc)
+    orcamentos = [Orcamento(**o.model_dump(), data_cotacao=agora) for o in cotacao.orcamentos]
+    if not any(o.selecionado for o in orcamentos):
+        menor = min(orcamentos, key=lambda o: o.preco_unitario * cotacao.quantidade + o.frete)
+        menor.selecionado = True
+    return orcamentos
 
 
 @router.get("/pendentes/paginado", response_model=PaginatedListaComprasResponse)
@@ -364,6 +376,45 @@ def adicionar_item_compra(item: ListaComprasCreate, db: Session = Depends(get_db
     salvar_item_compra(db)
     db.refresh(novo_item)
     return novo_item
+
+
+@router.post("/cotacao", response_model=ListaComprasResponse, status_code=201)
+def criar_pedido_com_cotacoes(dados: NovaCotacaoCreate, db: Session = Depends(get_db)):
+    """Cria o pedido e as cotações na mesma transação."""
+    if dados.item_id is not None and db.get(Item, dados.item_id) is None:
+        raise HTTPException(status_code=404, detail="Item do estoque não encontrado")
+    novo_item = ListaCompras(
+        item_id=dados.item_id,
+        nome=dados.nome,
+        quantidade=dados.quantidade,
+        orcamentos=montar_orcamentos(dados),
+    )
+    db.add(novo_item)
+    salvar_item_compra(db)
+    db.refresh(novo_item)
+    return novo_item
+
+
+@router.post("/{id}/cotacao", response_model=ListaComprasResponse, status_code=201)
+def cotar_pedido_existente(id: int, dados: CotacaoCreate, db: Session = Depends(get_db)):
+    """Primeiras cotações de um pedido que já está na lista (ex.: estoque baixo)."""
+    db_item = consulta_com_orcamentos(db).filter(ListaCompras.id == id).first()
+    if not db_item:
+        raise HTTPException(status_code=404, detail="Item não encontrado")
+    if db_item.status not in ("pendente", "comprado"):
+        raise HTTPException(status_code=409, detail="Esta compra já foi entregue ou cancelada.")
+    conflito = "Este pedido já possui cotações. Atualize a página."
+    if db_item.orcamentos:
+        raise HTTPException(status_code=409, detail=conflito)
+    db_item.quantidade = dados.quantidade
+    db_item.orcamentos = montar_orcamentos(dados)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(status_code=409, detail=conflito)
+    db.refresh(db_item)
+    return db_item
 
 
 @router.put("/{id}", response_model=ListaComprasResponse, status_code=200)

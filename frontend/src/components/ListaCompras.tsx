@@ -4,7 +4,7 @@ import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { ModalOrcamento } from './ModalOrcamento';
 import type { ListaComprasItem } from './lista-compras/types';
 import { CardItemCompra } from './lista-compras/CardItemCompra';
-import { FormAdicionarCompra } from './lista-compras/FormAdicionarCompra';
+import { ModalNovaCotacao } from './orcamento/ModalNovaCotacao';
 import { ModalEdicaoCompra } from './lista-compras/ModalEdicaoCompra';
 import { HistoricoPrecosItem } from './orcamento/HistoricoPrecosItem';
 import { formatarMoeda } from '../utils/formatters';
@@ -55,6 +55,7 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
   const [itemParaOrcamento, setItemParaOrcamento] = useState<ListaComprasItem | null>(null);
   const [itemEmEdicao, setItemEmEdicao] = useState<ListaComprasItem | null>(null);
   const [salvandoEdicao, setSalvandoEdicao] = useState(false);
+  const [criandoCotacao, setCriandoCotacao] = useState(false);
 
   const carregarMetricas = useCallback(async () => {
     try {
@@ -308,13 +309,11 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
 
       {abaPrincipal === 'itens' ? (
         <>
-          <FormAdicionarCompra
-            onAdicionado={(nome) => {
-              carregarLista();
-              setFeedback({ type: 'success', text: `Produto “${nome}” adicionado à lista de compras.` });
-            }}
-            onFeedback={(tipo, texto) => setFeedback({ type: tipo, text: texto })}
-          />
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
+            <button type="button" className="btn btn-primary" onClick={() => setCriandoCotacao(true)}>
+              + Nova cotação
+            </button>
+          </div>
 
           <div className="card section-card">
             {/* Toolbar com Pesquisa e Filtros */}
@@ -382,7 +381,7 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
                   <p>
                     {filtrando
                       ? 'Tente ajustar os termos da pesquisa ou alterar o filtro de status.'
-                      : 'Você não possui itens pendentes no momento. Adicione um novo produto pelo formulário acima.'}
+                      : 'Você não possui itens pendentes no momento. Crie uma pelo botão “Nova cotação”.'}
                   </p>
                 </div>
               ) : (
@@ -436,7 +435,24 @@ export function ListaCompras({ onNavigate }: ListaComprasProps) {
         </div>
       )}
 
-      {itemParaOrcamento && (
+      {/* Pedido novo, ou pedido da lista que ainda não tem nenhuma cotação */}
+      {(criandoCotacao || (itemParaOrcamento && !itemParaOrcamento.orcamentos?.length)) && (
+        <ModalNovaCotacao
+          item={itemParaOrcamento}
+          onClose={() => {
+            setCriandoCotacao(false);
+            setItemParaOrcamento(null);
+          }}
+          onSalvo={(tipo, texto) => {
+            setCriandoCotacao(false);
+            setItemParaOrcamento(null);
+            setFeedback({ type: tipo, text: texto });
+            carregarLista();
+          }}
+        />
+      )}
+
+      {itemParaOrcamento && Boolean(itemParaOrcamento.orcamentos?.length) && (
         <ModalOrcamento
           item={itemParaOrcamento}
           onClose={() => setItemParaOrcamento(null)}
