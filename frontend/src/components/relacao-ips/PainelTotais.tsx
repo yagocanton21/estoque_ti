@@ -3,7 +3,7 @@ import './KpisMaquinas.css';
 
 export interface Total {
   rotulo: string;
-  valor: number;
+  valor: number | string;
   cor: 'azul' | 'verde' | 'vermelho' | 'amarelo' | 'roxo';
   icone: ReactNode;
   /** Com onClick, o cartão vira um botão de filtro. */

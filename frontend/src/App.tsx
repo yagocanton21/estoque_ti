@@ -15,6 +15,8 @@ import { HistoricoMovimentacoes } from './components/HistoricoMovimentacoes';
 import { RelacaoIps } from './components/RelacaoIps';
 import { Backups } from './components/painel-backups/Backups';
 import { Login } from './components/Login';
+import { MenuLateral } from './components/MenuLateral';
+import { useAbaNaUrl } from './hooks/useAbaNaUrl';
 import type { ResumoBackups } from './components/painel-backups/types';
 import {
   configurarAuthInterceptor,
@@ -25,21 +27,24 @@ import {
 } from './services/auth';
 import './components/AppShell.css';
 
-type Tab =
-  | 'dashboard'
-  | 'consulta_estoque'
-  | 'estoque_critico'
-  | 'cadastro_estoque'
-  | 'movimentacoes'
-  | 'compras'
-  | 'historicos'
-  | 'historico_movimentacoes'
-  | 'historico_compras'
-  | 'historico_ajustes'
-  | 'emprestimos'
-  | 'historico_devolucoes'
-  | 'relacao_ips'
-  | 'backups';
+const ABAS = [
+  'dashboard',
+  'consulta_estoque',
+  'estoque_critico',
+  'cadastro_estoque',
+  'movimentacoes',
+  'compras',
+  'historicos',
+  'historico_movimentacoes',
+  'historico_compras',
+  'historico_ajustes',
+  'emprestimos',
+  'historico_devolucoes',
+  'relacao_ips',
+  'backups',
+] as const;
+
+type Tab = (typeof ABAS)[number];
 
 const INTERVALO_RESUMO_BACKUPS_MS = 60_000;
 
@@ -48,7 +53,7 @@ function App() {
   const [carregandoAuth, setCarregandoAuth] = useState<boolean>(() => !!obterToken());
   const [usuarioLogado, setUsuarioLogado] = useState<string | null>(() => obterUsuario());
 
-  const [activeTab, setActiveTab] = useState<Tab>('dashboard');
+  const [activeTab, setActiveTab] = useAbaNaUrl<Tab>(ABAS, 'dashboard');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resumoBackups, setResumoBackups] = useState<ResumoBackups | null>(null);
@@ -330,75 +335,11 @@ function App() {
           </button>
         </div>
 
-        <nav>
-          <button
-            className={activeTab === 'dashboard' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('dashboard')}
-          >
-            Visão Geral
-          </button>
-          <button
-            className={activeTab === 'consulta_estoque' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('consulta_estoque')}
-          >
-            Consultar Produtos
-          </button>
-          <button
-            className={activeTab === 'cadastro_estoque' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('cadastro_estoque')}
-          >
-            Cadastrar Produto
-          </button>
-          <button
-            className={activeTab === 'movimentacoes' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('movimentacoes')}
-          >
-            Entrada / Saída
-          </button>
-          <button
-            className={activeTab === 'emprestimos' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('emprestimos')}
-          >
-            Empréstimos
-          </button>
-          <button
-            className={activeTab === 'compras' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('compras')}
-          >
-            Lista de Compras
-          </button>
-          <button
-            className={activeTab === 'relacao_ips' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('relacao_ips')}
-          >
-            Relação de IPs
-          </button>
-          <button
-            className={activeTab === 'backups' ? 'btn btn-primary' : 'btn btn-outline'}
-            onClick={() => navigateTo('backups')}
-          >
-            Backups
-            {resumoBackups && resumoBackups.problemas > 0 && (
-              <span className="nav-problem-count" title="Backups com problema">
-                {resumoBackups.problemas}
-              </span>
-            )}
-          </button>
-          <button
-            className={
-              activeTab === 'historicos' ||
-              activeTab === 'historico_movimentacoes' ||
-              activeTab === 'historico_compras' ||
-              activeTab === 'historico_devolucoes' ||
-              activeTab === 'historico_ajustes'
-                ? 'btn btn-primary'
-                : 'btn btn-outline'
-            }
-            onClick={() => navigateTo('historicos')}
-          >
-            Históricos
-          </button>
-        </nav>
+        <MenuLateral
+          abaAtiva={activeTab}
+          onNavegar={(aba) => navigateTo(aba)}
+          problemasBackup={resumoBackups?.problemas ?? 0}
+        />
       </aside>
 
       <main className="container">{renderTab()}</main>

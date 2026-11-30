@@ -1,0 +1,86 @@
+/* Itens do menu lateral: compactos, com ícone e sem borda */
+.sidebar .menu-lateral {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.menu-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 42px;
+  padding: 0.55rem 0.85rem;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.menu-item svg {
+  flex-shrink: 0;
+}
+
+.menu-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+}
+
+.menu-item.active {
+  background: linear-gradient(90deg, rgba(0, 85, 255, 0.32), rgba(0, 85, 255, 0.08));
+  color: #fff;
+  font-weight: 600;
+}
+
+.menu-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 9px;
+  bottom: 9px;
+  width: 3px;
+  border-radius: 3px;
+  background: #60a5fa;
+}
+
+.menu-item.active svg {
+  color: #93c5fd;
+}
+
+.menu-item .nav-problem-count {
+  margin-left: auto;
+}
+
+@media (min-width: 961px) {
+  .sidebar {
+    width: 240px;
+    padding: 1.5rem 0.9rem;
+    overflow-y: auto;
+  }
+
+  .sidebar .sidebar-header {
+    margin-bottom: 1.5rem;
+    padding: 0 0.5rem;
+  }
+
+  .sidebar .sidebar-logo-image {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+  }
+}
+
+@media (max-width: 960px) {
+  .menu-item {
+    min-height: 48px;
+    font-size: 0.98rem;
+  }
+}
