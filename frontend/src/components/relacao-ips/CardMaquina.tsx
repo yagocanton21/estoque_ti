@@ -21,6 +21,13 @@ export function formatarUsuarioAd(ad?: string | null): string {
   return limpo.replace(/^@+/, '').trim();
 }
 
+/** O campo IP aceita texto livre; Ping e VNC só fazem sentido com um endereço de verdade. */
+function ehEnderecoIp(valor?: string | null): boolean {
+  const texto = (valor || '').trim();
+  const ipv4 = /^((25[0-5]|2[0-4]\d|1?\d?\d)\.){3}(25[0-5]|2[0-4]\d|1?\d?\d)$/;
+  return ipv4.test(texto) || (texto.includes(':') && /^[0-9a-f:.]+$/i.test(texto));
+}
+
 function simplificarNomeOffice(office?: string | null): string {
   if (!office) return '';
   const limpo = office.trim();
@@ -47,141 +54,99 @@ export function CardMaquina({
 }: CardMaquinaProps) {
   const usuarioAdLimpo = formatarUsuarioAd(m.usuario_ad);
 
+  const ipValido = ehEnderecoIp(m.ip);
+  const complemento = [simplificarNomeOffice(m.office), m.antivirus].filter(Boolean).join(' · ');
+
   return (
     <div className="machine-list-row">
       <div className="ml-cell ml-machine">
-        <strong className="ml-hostname" title={m.nome_maquina}>
+        <strong className="ml-primary" title={m.nome_maquina}>
           {m.nome_maquina}
         </strong>
-        {m.ip ? (
-          <div className="ml-ip-group">
-            <button
-              type="button"
-              className="ip-badge-button"
-              onClick={() => onCopiarIp(m.ip!, m.id)}
-              title="Clique para copiar o IP"
-            >
-              <code>{m.ip}</code>
-              <span style={{ fontSize: '0.72rem', opacity: 0.7 }}>
-                {ipCopiadoId === m.id ? '✓ copiado' : '📋'}
-              </span>
-            </button>
-            {onPing && (
-              <button
-                type="button"
-                className="ping-badge-button"
-                onClick={() => onPing(m.nome_maquina, m.ip!)}
-                title={`Disparar teste de ping contínuo em ${m.ip}`}
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <polyline points="4 17 10 11 4 5"></polyline>
-                  <line x1="12" y1="19" x2="20" y2="19"></line>
-                </svg>
-                Ping
-              </button>
-            )}
-          </div>
+        {ipValido ? (
+          <button
+            type="button"
+            className="ml-ip-text"
+            onClick={() => onCopiarIp(m.ip!, m.id)}
+            title="Clique para copiar o IP"
+          >
+            <code>{m.ip}</code>
+            <span className="ml-ip-copy">{ipCopiadoId === m.id ? '✓ copiado' : '⧉'}</span>
+          </button>
         ) : (
-          <span className="ml-muted">Sem IP</span>
+          <span className="ml-secondary" title={m.ip ? `Campo IP: ${m.ip}` : undefined}>
+            {m.ip ? `Sem IP válido (${m.ip})` : 'Sem IP'}
+          </span>
         )}
       </div>
 
       <div className="ml-cell ml-user">
-        <span className="ml-user-name" title={m.usuario || ''}>
+        <span className="ml-primary" title={m.usuario || ''}>
           {m.usuario || <span className="ml-muted">Não informado</span>}
         </span>
-        {usuarioAdLimpo && (
-          <span className="ad-badge" title={`Usuário AD: ${usuarioAdLimpo}`}>
-            @{usuarioAdLimpo}
-          </span>
-        )}
+        <span className="ml-secondary" title={usuarioAdLimpo ? `Usuário AD: ${usuarioAdLimpo}` : undefined}>
+          {usuarioAdLimpo ? `@${usuarioAdLimpo}` : '—'}
+        </span>
       </div>
 
       <div className="ml-cell ml-setor">
-        {m.setor ? (
-          <span
-            className="badge badge-info"
-            style={{
-              background: 'rgba(0, 85, 255, 0.15)',
-              color: '#60a5fa',
-              border: '1px solid rgba(0, 85, 255, 0.25)',
-            }}
-          >
-            {m.setor}
-          </span>
-        ) : (
-          <span className="ml-muted">—</span>
-        )}
+        <span className="ml-primary ml-regular">{m.setor || <span className="ml-muted">—</span>}</span>
       </div>
 
       <div className="ml-cell ml-software">
-        <div>
-          <em>S.O.</em>
-          <span>{m.sistema_operacional || '—'}</span>
-        </div>
-        <div>
-          <em>Office</em>
-          <span title={m.office || ''}>{simplificarNomeOffice(m.office) || '—'}</span>
-        </div>
-        <div>
-          <em>Antivírus</em>
-          <span>{m.antivirus || '—'}</span>
-        </div>
+        <span className="ml-primary ml-regular" title={m.sistema_operacional || ''}>
+          {m.sistema_operacional || <span className="ml-muted">—</span>}
+        </span>
+        <span className="ml-secondary" title={complemento}>
+          {complemento || '—'}
+        </span>
       </div>
 
       <div className="ml-cell ml-actions">
-        {m.ip && (
-          <a
-            href={`vnc://${m.ip}`}
-            className="btn btn-sm vnc-button"
-            title={`Abrir UltraVNC para conectar em ${m.ip}`}
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+        {ipValido && (
+          <>
+            <a
+              href={`vnc://${m.ip}`}
+              className="btn btn-sm vnc-button"
+              title={`Abrir UltraVNC para conectar em ${m.ip}`}
             >
-              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
-              <line x1="8" y1="21" x2="16" y2="21"></line>
-              <line x1="12" y1="17" x2="12" y2="21"></line>
-            </svg>
-            Acessar
-          </a>
+              Acessar
+            </a>
+            {onPing && (
+              <button
+                type="button"
+                className="ml-ping"
+                onClick={() => onPing(m.nome_maquina, m.ip!)}
+                title={`Disparar teste de ping contínuo em ${m.ip}`}
+              >
+                Ping
+              </button>
+            )}
+          </>
         )}
         <button
           type="button"
-          className="btn btn-outline btn-sm"
-          style={{ padding: '0.38rem 0.65rem', fontSize: '0.8rem' }}
+          className="ml-icon-button"
           onClick={() => onEditar(m)}
           title="Editar máquina"
+          aria-label={`Editar ${m.nome_maquina}`}
         >
-          Editar
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+          </svg>
         </button>
         <button
           type="button"
-          className="btn btn-outline btn-sm danger-outline-button"
-          style={{ padding: '0.38rem 0.65rem', fontSize: '0.8rem' }}
+          className="ml-icon-button ml-icon-delete"
           onClick={() => onExcluir(m)}
           title="Excluir máquina"
+          aria-label={`Excluir ${m.nome_maquina}`}
         >
-          Excluir
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+          </svg>
         </button>
       </div>
     </div>

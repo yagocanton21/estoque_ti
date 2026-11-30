@@ -176,20 +176,12 @@ export function MaquinasTab() {
 
   return (
     <div className="relacao-ips-page">
-      <div className="inventory-page-header">
-        <div>
-          <h2 style={{ fontSize: '1.4rem', margin: 0 }}>Máquinas</h2>
-          <p>Mapeamento de usuários, máquinas, logins de rede do AD e endereços IP.</p>
-        </div>
-        <div className="inventory-total">
-          <strong>{total}</strong>
-          <span>{temFiltro ? 'resultados encontrados' : 'máquinas cadastradas'}</span>
-        </div>
+      <div className="maquinas-header">
+        <h2>Máquinas</h2>
+        <KpisMaquinas estatisticas={estatisticas} resultados={temFiltro ? total : null} />
       </div>
 
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
-
-      <KpisMaquinas estatisticas={estatisticas} />
 
       <FiltrosMaquinas
         busca={busca}
@@ -259,10 +251,10 @@ export function MaquinasTab() {
           )}
         </div>
       ) : (
-        <div className="machine-list">
+        <div className="machine-list maquinas-list">
           <div className="machine-list-header">
             <span>Máquina / IP</span>
-            <span>Usuário / AD</span>
+            <span>Usuário</span>
             <span>Setor</span>
             <span>Software</span>
             <span className="ml-actions-head">Ações</span>

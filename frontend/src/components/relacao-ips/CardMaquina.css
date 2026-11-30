@@ -176,7 +176,9 @@
   font-size: 0.85rem;
   cursor: pointer;
   transition: all 0.2s ease;
-  white-space: nowrap;
+  max-width: 100%;
+  min-width: 0;
+  text-align: left;
 }
 
 .ip-badge-button:hover {
@@ -188,6 +190,9 @@
 .ip-badge-button code {
   font-family: 'Fira Code', 'Courier New', monospace;
   font-weight: 600;
+  /* o campo IP aceita texto livre: quebra a linha em vez de invadir a coluna ao lado */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ml-ip-group {
@@ -195,6 +200,7 @@
   align-items: center;
   gap: 0.35rem;
   flex-wrap: wrap;
+  max-width: 100%;
 }
 
 .ping-badge-button {
@@ -283,6 +289,141 @@
 @media (max-width: 600px) {
   .machine-list-row,
   .equip-list .machine-list-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Lista de máquinas: duas linhas por coluna, sem caixas, alinhadas pelo topo */
+.maquinas-list .machine-list-header,
+.maquinas-list .machine-list-row {
+  grid-template-columns: minmax(150px, 1.3fr) minmax(150px, 1.3fr) minmax(90px, 0.8fr) minmax(170px, 1.4fr) 205px;
+}
+
+.maquinas-list .machine-list-row {
+  align-items: start;
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+}
+
+.maquinas-list .ml-cell {
+  gap: 0.2rem;
+}
+
+.maquinas-list .ml-primary,
+.maquinas-list .ml-secondary {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.35rem;
+}
+
+.maquinas-list .ml-primary {
+  color: var(--text-main);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.maquinas-list .ml-regular {
+  font-weight: 400;
+}
+
+.maquinas-list .ml-secondary {
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+
+.ml-ip-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  max-width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #93c5fd;
+  font-size: 1rem;
+  line-height: 1.35rem;
+  cursor: pointer;
+}
+
+.ml-ip-text code {
+  font-family: 'Fira Code', Consolas, 'Courier New', monospace;
+  font-weight: 600;
+}
+
+.ml-ip-text:hover,
+.ml-ip-text:focus-visible {
+  color: var(--text-main);
+}
+
+.ml-ip-copy {
+  font-size: 0.75rem;
+  opacity: 0;
+}
+
+.ml-ip-text:hover .ml-ip-copy,
+.ml-ip-text:focus-visible .ml-ip-copy {
+  opacity: 1;
+}
+
+.maquinas-list .ml-actions {
+  align-self: center;
+}
+
+.ml-ping,
+.ml-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.ml-ping {
+  padding: 0 0.65rem;
+  border-color: var(--glass-border);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.ml-icon-button {
+  width: 32px;
+  padding: 0;
+}
+
+.ml-ping:hover,
+.ml-icon-button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+}
+
+.ml-icon-delete:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+
+/* sem mouse (toque): o ícone de copiar fica sempre visível */
+@media (hover: none) {
+  .ml-ip-copy {
+    opacity: 0.7;
+  }
+}
+
+/* telas menores: colunas empilhadas, como antes */
+@media (max-width: 1000px) {
+  .maquinas-list .machine-list-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .maquinas-list .machine-list-row {
     grid-template-columns: 1fr;
   }
 }

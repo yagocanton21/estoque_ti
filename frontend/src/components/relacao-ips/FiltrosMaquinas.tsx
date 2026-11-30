@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 interface FiltrosMaquinasProps {
   busca: string;
   setBusca: (v: string) => void;
@@ -47,10 +49,17 @@ export function FiltrosMaquinas({
   onNovaMaquina,
   onResetPagina,
 }: FiltrosMaquinasProps) {
+  const [menuAberto, setMenuAberto] = useState(false);
+
+  const escolher = (acao: () => void) => {
+    setMenuAberto(false);
+    acao();
+  };
+
   return (
     <>
-      <div className="inventory-toolbar" style={{ gap: '0.75rem', flexWrap: 'wrap', marginBottom: '1.25rem' }}>
-        <div className="inventory-search" style={{ flex: '1', minWidth: '260px' }}>
+      <div className="inventory-toolbar maquinas-toolbar">
+        <div className="inventory-search">
           <input
             type="text"
             placeholder="Pesquisar máquina, IP, usuário, AD, setor..."
@@ -88,47 +97,60 @@ export function FiltrosMaquinas({
           <span>Filtros{filtrosAtivos > 0 ? ` (${filtrosAtivos})` : ''}</span>
         </button>
 
-        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-outline"
-            onClick={onAbrirImportar}
-            title="Importar dados de planilha Excel ou CSV"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="17 8 12 3 7 8"></polyline>
-              <line x1="12" y1="3" x2="12" y2="15"></line>
-            </svg>
-            <span>Importar Planilha</span>
-          </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          onClick={onNovaMaquina}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Nova Máquina</span>
+        </button>
 
+        <div
+          className="maquinas-menu"
+          onKeyDown={(e) => e.key === 'Escape' && setMenuAberto(false)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setMenuAberto(false);
+          }}
+        >
           <button
             type="button"
-            className="btn btn-outline"
-            onClick={onExportar}
-            title="Exportar planilha Excel (.xlsx)"
+            className="btn btn-outline maquinas-menu-toggle"
+            onClick={(e) => {
+              e.currentTarget.focus();
+              setMenuAberto((aberto) => !aberto);
+            }}
+            aria-expanded={menuAberto}
+            aria-label="Importar ou exportar planilha"
+            title="Importar ou exportar planilha"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Exportar Excel</span>
+            ⋯
           </button>
-
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={onNovaMaquina}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <line x1="12" y1="5" x2="12" y2="19"></line>
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-            </svg>
-            <span>Nova Máquina</span>
-          </button>
+          {menuAberto && (
+            <div className="maquinas-menu-list">
+              <button type="button" onClick={() => escolher(onAbrirImportar)}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <span>Importar planilha</span>
+              </button>
+              <button type="button" onClick={() => escolher(onExportar)}>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="7 10 12 15 17 10"></polyline>
+                  <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+                <span>Exportar Excel</span>
+              </button>
+            </div>
+          )}
         </div>
+
       </div>
 
       {filtrosAbertos && (

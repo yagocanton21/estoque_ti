@@ -1,40 +1,92 @@
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1rem;
+/* Título da aba Máquinas e painel único com os totais */
+.maquinas-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  margin-bottom: 1rem;
 }
 
-.kpi-card {
+.maquinas-header h2 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+
+.kpi-results {
+  color: #93c5fd;
+  font-size: 0.9rem;
+}
+
+.kpi-panel {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: linear-gradient(135deg, rgba(0, 85, 255, 0.1), rgba(255, 255, 255, 0.03) 55%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+}
+
+.kpi-item {
   display: flex;
   align-items: center;
-  gap: 1rem;
-  padding: 1.15rem 1.25rem;
+  gap: 0.75rem;
+  min-width: 0;
+  padding: 0.8rem 1.1rem;
 }
 
-.kpi-icon-wrap {
-  width: 46px;
-  height: 46px;
-  border-radius: 12px;
+.kpi-item + .kpi-item {
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.kpi-icon {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
-  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
-.kpi-label {
-  display: block;
-  font-size: 0.78rem;
+.kpi-azul .kpi-icon { color: #60a5fa; }
+.kpi-verde .kpi-icon { color: #34d399; }
+.kpi-amarelo .kpi-icon { color: #fbbf24; }
+.kpi-roxo .kpi-icon { color: #c084fc; }
+
+.kpi-item dt {
   color: var(--text-muted);
-  font-weight: 500;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
 }
 
-.kpi-value {
-  display: block;
-  font-size: 1.5rem;
-  font-weight: 700;
+.kpi-item dd {
+  margin: 0;
   color: var(--text-main);
+  font-size: 1.4rem;
+  font-weight: 700;
   line-height: 1.2;
+}
+
+@media (max-width: 760px) {
+  .kpi-panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-item {
+    padding: 0.7rem 0.75rem;
+  }
+
+  .kpi-item:nth-child(odd) {
+    border-left: none;
+  }
+
+  .kpi-item:nth-child(n + 3) {
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
 }
