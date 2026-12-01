@@ -202,3 +202,18 @@ def test_gerar_pdf_orcamento_no_servidor_sucesso_e_regras(client):
     assert download_resp.headers["content-type"] == "application/pdf"
     assert download_resp.content == pdf_resp.content
 
+
+def test_rede_limita_tamanho_dos_textos(client):
+    resposta = client.post("/relacao-ips/", json={"nome_maquina": "PC-01", "setor": "x" * 101})
+    assert resposta.status_code == 422
+
+    resposta = client.post("/relacao-ips/", json={"nome_maquina": "PC-01", "setor": "x" * 100})
+    assert resposta.status_code == 201
+    maquina_id = resposta.json()["id"]
+
+    resposta = client.put(f"/relacao-ips/{maquina_id}", json={"nome_maquina": "PC-01", "observacoes": "x" * 1001})
+    assert resposta.status_code == 422
+
+    tipo_id = client.post("/equipamentos/tipos", json={"nome": "Switches"}).json()["id"]
+    resposta = client.post("/equipamentos/", json={"tipo_id": tipo_id, "nome": "SW-01", "mac": "x" * 101})
+    assert resposta.status_code == 422

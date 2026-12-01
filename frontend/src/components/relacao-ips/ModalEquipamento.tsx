@@ -118,6 +118,7 @@ export function ModalEquipamento({
               <span>Nome / Identificação *</span>
               <input
                 id="eq-nome"
+                maxLength={100}
                 type="text"
                 value={form.nome}
                 onChange={(e) => setForm({ ...form, nome: e.target.value })}
@@ -131,6 +132,7 @@ export function ModalEquipamento({
               <span>Endereço IP</span>
               <input
                 id="eq-ip"
+                maxLength={200}
                 type="text"
                 placeholder="Ex: 192.168.1.10"
                 value={form.ip}
@@ -144,6 +146,7 @@ export function ModalEquipamento({
               <span>Modelo</span>
               <input
                 id="eq-modelo"
+                maxLength={150}
                 type="text"
                 value={form.modelo}
                 onChange={(e) => setForm({ ...form, modelo: e.target.value })}
@@ -155,6 +158,7 @@ export function ModalEquipamento({
               <span>MAC Address</span>
               <input
                 id="eq-mac"
+                maxLength={100}
                 type="text"
                 placeholder="AA:BB:CC:DD:EE:FF"
                 value={form.mac}
@@ -167,6 +171,7 @@ export function ModalEquipamento({
               <span>Local / Setor</span>
               <input
                 id="eq-local"
+                maxLength={150}
                 type="text"
                 list="eq-locais-datalist"
                 placeholder="Ex: Almoxarifado, Expedição"
@@ -185,6 +190,7 @@ export function ModalEquipamento({
               <span>Observações</span>
               <textarea
                 id="eq-obs"
+                maxLength={1000}
                 rows={2}
                 value={form.observacoes}
                 onChange={(e) => setForm({ ...form, observacoes: e.target.value })}

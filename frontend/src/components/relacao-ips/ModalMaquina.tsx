@@ -126,6 +126,7 @@ export function ModalMaquina({
               <span>Nome da Máquina / Hostname *</span>
               <input
                 id="form-nome-maquina"
+                maxLength={100}
                 type="text"
                 placeholder="Ex: TI-DESK01, NOTE-FIN02"
                 value={formData.nome_maquina}
@@ -141,6 +142,7 @@ export function ModalMaquina({
               <span>Endereço IP</span>
               <input
                 id="form-ip"
+                maxLength={200}
                 type="text"
                 placeholder="Ex: 192.168.1.150"
                 value={formData.ip}
@@ -155,6 +157,7 @@ export function ModalMaquina({
               <span>Usuário / Colaborador</span>
               <input
                 id="form-usuario"
+                maxLength={150}
                 type="text"
                 placeholder="Ex: Carlos Alberto Silva"
                 value={formData.usuario}
@@ -168,6 +171,7 @@ export function ModalMaquina({
               <span>Usuário do AD (Active Directory)</span>
               <input
                 id="form-usuario-ad"
+                maxLength={150}
                 type="text"
                 placeholder="Ex: carlos.silva"
                 value={formData.usuario_ad}
@@ -181,6 +185,7 @@ export function ModalMaquina({
               <span>Setor / Departamento</span>
               <input
                 id="form-setor"
+                maxLength={100}
                 type="text"
                 placeholder="Ex: Financeiro, TI, RH"
                 list="setores-datalist"
@@ -199,6 +204,7 @@ export function ModalMaquina({
               <span>Sistema Operacional</span>
               <input
                 id="form-so"
+                maxLength={150}
                 type="text"
                 placeholder="Ex: Windows 11 Pro, Windows 10"
                 list="so-datalist"
@@ -221,6 +227,7 @@ export function ModalMaquina({
               <span>Versão do Office / Licença</span>
               <input
                 id="form-office"
+                maxLength={150}
                 type="text"
                 placeholder="Ex: Microsoft 365, Office 2021, 2019"
                 list="office-datalist"
@@ -245,6 +252,7 @@ export function ModalMaquina({
               <span>Antivírus / Proteção</span>
               <input
                 id="form-antivirus"
+                maxLength={150}
                 type="text"
                 placeholder="Ex: Windows Defender, Kaspersky"
                 list="av-datalist"
@@ -266,6 +274,7 @@ export function ModalMaquina({
               <span>Observações / Detalhes</span>
               <textarea
                 id="form-observacoes"
+                maxLength={1000}
                 rows={2}
                 placeholder="Informações adicionais, histórico de troca, notas..."
                 value={formData.observacoes}
