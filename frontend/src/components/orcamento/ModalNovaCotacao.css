@@ -30,7 +30,7 @@
   padding: 0.35rem 0;
   list-style: none;
   border: 1px solid var(--glass-border);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: var(--bg-dark);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
 }
@@ -63,7 +63,7 @@
   min-width: 0;
   padding: 0.75rem;
   border: 1px solid var(--glass-border);
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(0, 0, 0, 0.13);
 }
 
@@ -127,4 +127,8 @@
   .quote-quantity {
     width: 100%;
   }
+}
+
+.quote-modal .edit-modal-actions {
+  flex-wrap: wrap;
 }

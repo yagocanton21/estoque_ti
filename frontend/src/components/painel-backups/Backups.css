@@ -33,7 +33,7 @@
 .backups-banner {
   margin-bottom: 1rem;
   padding: 0.9rem 1.1rem;
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   border: 1px solid;
   line-height: 1.45;
 }
@@ -72,7 +72,7 @@
 .backups-alerts {
   margin-bottom: 1.25rem;
   padding: 1rem 1.2rem;
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   border: 1px solid rgba(239, 68, 68, 0.45);
   background: var(--bg-card);
 }
@@ -103,7 +103,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.55rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(255, 255, 255, 0.03);
   font-size: 0.88rem;
   overflow-wrap: anywhere;
@@ -152,12 +152,15 @@
   color: var(--text-muted);
   font-size: 0.86rem;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.backups-filter:hover {
-  color: var(--text-main);
-  border-color: rgba(0, 85, 255, 0.5);
+@media (hover: hover) and (pointer: fine) {
+  .backups-filter:hover {
+    color: var(--text-main);
+    border-color: rgba(0, 85, 255, 0.5);
+  }
 }
 
 .backups-filter.active {
@@ -198,7 +201,7 @@
 .backup-card {
   min-width: 0;
   padding: 1rem 1.1rem;
-  border-radius: 14px;
+  border-radius: var(--raio-painel);
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--bg-card);
 }
@@ -250,8 +253,10 @@
   cursor: pointer;
 }
 
-.backup-edit-button:hover {
-  color: var(--text-main);
+@media (hover: hover) and (pointer: fine) {
+  .backup-edit-button:hover {
+    color: var(--text-main);
+  }
 }
 
 .backup-pill {
@@ -286,7 +291,7 @@
 .backup-card-values > div {
   min-width: 0;
   padding: 0.45rem 0.55rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   border: 1px solid rgba(255, 255, 255, 0.06);
   background: rgba(0, 0, 0, 0.18);
 }
@@ -354,7 +359,7 @@
 
 .backups-agents-table {
   overflow-x: auto;
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: var(--bg-card);
 }
@@ -391,10 +396,6 @@
   margin-bottom: 2rem;
   font-size: 0.88rem;
   line-height: 1.55;
-}
-
-.backups-setup:hover {
-  transform: none;
 }
 
 .backups-setup summary {
@@ -456,7 +457,7 @@
   gap: 0.75rem;
   margin-top: 0.75rem;
   padding: 0.85rem 1rem;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   border: 1px solid;
 }
 
@@ -512,7 +513,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(255, 255, 255, 0.03);
 }
 

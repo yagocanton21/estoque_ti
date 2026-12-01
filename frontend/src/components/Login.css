@@ -71,7 +71,7 @@
   border: 1px solid rgba(239, 68, 68, 0.35);
   color: #fca5a5;
   padding: 0.7rem 0.9rem;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   font-size: 0.85rem;
   margin-bottom: 1.25rem;
   animation: shake 0.3s ease-in-out;
@@ -121,10 +121,11 @@
   padding: 0.75rem 1rem 0.75rem 2.65rem;
   background: rgba(20, 22, 28, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   color: var(--text-main);
   font-size: 0.95rem;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   font-family: inherit;
 }
 
@@ -147,14 +148,16 @@
   color: var(--text-muted);
   cursor: pointer;
   padding: 0.4rem;
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   display: flex;
   align-items: center;
   transition: color 0.15s ease;
 }
 
-.login-toggle-password:hover {
-  color: var(--text-main);
+@media (hover: hover) and (pointer: fine) {
+  .login-toggle-password:hover {
+    color: var(--text-main);
+  }
 }
 
 .login-options {
@@ -185,7 +188,8 @@
   cursor: pointer;
   display: grid;
   place-content: center;
-  transition: all 0.15s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
 .login-checkbox:checked {
@@ -213,11 +217,12 @@
   background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
   color: white;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   font-size: 0.975rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -225,10 +230,12 @@
   box-shadow: 0 4px 16px rgba(0, 51, 204, 0.35);
 }
 
-.login-submit-btn:hover:not(:disabled) {
-  filter: brightness(1.1);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 51, 204, 0.45);
+@media (hover: hover) and (pointer: fine) {
+  .login-submit-btn:hover:not(:disabled) {
+    filter: brightness(1.1);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 51, 204, 0.45);
+  }
 }
 
 .login-submit-btn:active:not(:disabled) {

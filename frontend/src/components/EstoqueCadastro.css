@@ -18,6 +18,8 @@
   transition: color 0.15s ease;
 }
 
-.photo-remove-btn:hover {
-  color: #fca5a5;
+@media (hover: hover) and (pointer: fine) {
+  .photo-remove-btn:hover {
+    color: #fca5a5;
+  }
 }

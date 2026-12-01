@@ -75,7 +75,7 @@ export function CardMaquina({
       </div>
 
       <div className="ml-cell ml-setor">
-        <span className="ml-primary ml-regular">{m.setor || <span className="ml-muted">—</span>}</span>
+        <span className="ml-primary ml-regular" title={m.setor || undefined}>{m.setor || <span className="ml-muted">—</span>}</span>
       </div>
 
       <div className="ml-cell ml-software">

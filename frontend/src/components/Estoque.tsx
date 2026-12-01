@@ -62,7 +62,7 @@ export function Estoque() {
         <p>Informe os dados abaixo para adicionar um produto ao estoque.</p>
       </div>
 
-      <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
+      <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} flutuante />
 
       <form onSubmit={cadastrarProduto} className="estoque-form registration-form">
         <div className="estoque-form-campos">

@@ -34,13 +34,15 @@
   padding: 0.85rem 1.1rem;
   background: var(--bg-card);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.machine-list-row:hover {
-  border-color: rgba(0, 85, 255, 0.45);
-  background: rgba(0, 85, 255, 0.06);
+@media (hover: hover) and (pointer: fine) {
+  .machine-list-row:hover {
+    border-color: rgba(0, 85, 255, 0.45);
+    background: rgba(0, 85, 255, 0.06);
+  }
 }
 
 .ml-cell {
@@ -119,18 +121,21 @@
   background: rgba(37, 99, 235, 0.18);
   color: #93c5fd;
   border: 1px solid rgba(59, 130, 246, 0.45);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   text-decoration: none;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   white-space: nowrap;
 }
 
-.vnc-button:hover {
-  background: rgba(37, 99, 235, 0.35);
-  color: #ffffff;
-  border-color: rgba(59, 130, 246, 0.7);
-  box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .vnc-button:hover {
+    background: rgba(37, 99, 235, 0.35);
+    color: #ffffff;
+    border-color: rgba(59, 130, 246, 0.7);
+    box-shadow: 0 0 10px rgba(59, 130, 246, 0.3);
+  }
 }
 
 .ping-button {
@@ -143,17 +148,20 @@
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.4);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   white-space: nowrap;
 }
 
-.ping-button:hover {
-  background: rgba(16, 185, 129, 0.32);
-  color: #ffffff;
-  border-color: rgba(16, 185, 129, 0.7);
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+@media (hover: hover) and (pointer: fine) {
+  .ping-button:hover {
+    background: rgba(16, 185, 129, 0.32);
+    color: #ffffff;
+    border-color: rgba(16, 185, 129, 0.7);
+    box-shadow: 0 0 10px rgba(16, 185, 129, 0.25);
+  }
 }
 
 .ping-button svg {
@@ -171,20 +179,23 @@
   background: rgba(255, 255, 255, 0.08);
   color: #e2e8f0;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   padding: 0.35rem 0.6rem;
   font-size: 0.85rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   max-width: 100%;
   min-width: 0;
   text-align: left;
 }
 
-.ip-badge-button:hover {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+@media (hover: hover) and (pointer: fine) {
+  .ip-badge-button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+  }
 }
 
 .ip-badge-button code {
@@ -210,20 +221,23 @@
   background: rgba(16, 185, 129, 0.15);
   color: #34d399;
   border: 1px solid rgba(16, 185, 129, 0.4);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   padding: 0.35rem 0.55rem;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   white-space: nowrap;
 }
 
-.ping-badge-button:hover {
-  background: rgba(16, 185, 129, 0.32);
-  color: #ffffff;
-  border-color: rgba(16, 185, 129, 0.7);
-  box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+@media (hover: hover) and (pointer: fine) {
+  .ping-badge-button:hover {
+    background: rgba(16, 185, 129, 0.32);
+    color: #ffffff;
+    border-color: rgba(16, 185, 129, 0.7);
+    box-shadow: 0 0 8px rgba(16, 185, 129, 0.3);
+  }
 }
 
 .ping-badge-button svg {
@@ -239,7 +253,7 @@
   background: rgba(0, 85, 255, 0.12);
   color: #93c5fd;
   border: 1px solid rgba(0, 85, 255, 0.25);
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   padding: 0.2rem 0.5rem;
   font-size: 0.8rem;
   font-family: monospace;
@@ -254,7 +268,7 @@
   padding: 0.75rem 1rem;
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid var(--accent-danger);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   color: #fca5a5;
   font-size: 0.85rem;
 }
@@ -379,7 +393,7 @@
   justify-content: center;
   min-height: 32px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -397,15 +411,19 @@
   padding: 0;
 }
 
-.ml-ping:hover,
-.ml-icon-button:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-main);
+@media (hover: hover) and (pointer: fine) {
+  .ml-ping:hover,
+  .ml-icon-button:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+  }
 }
 
-.ml-icon-delete:hover {
-  background: rgba(239, 68, 68, 0.14);
-  color: #fca5a5;
+@media (hover: hover) and (pointer: fine) {
+  .ml-icon-delete:hover {
+    background: rgba(239, 68, 68, 0.14);
+    color: #fca5a5;
+  }
 }
 
 /* sem mouse (toque): o ícone de copiar fica sempre visível */
@@ -530,7 +548,7 @@
   margin-top: 0.35rem;
   padding: 0.55rem 0.7rem;
   border: 1px solid rgba(251, 191, 36, 0.45);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(251, 191, 36, 0.1);
   color: #fde68a;
   font-size: 0.8rem;
@@ -540,4 +558,18 @@
   color: inherit;
   font-size: inherit;
   font-weight: inherit;
+}
+
+/* no toque não há dica ao passar o mouse: o texto aparece inteiro */
+@media (max-width: 760px) {
+  .maquinas-list .ml-primary,
+  .maquinas-list .ml-secondary {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .maquinas-list .ml-notes {
+    display: block;
+  }
 }

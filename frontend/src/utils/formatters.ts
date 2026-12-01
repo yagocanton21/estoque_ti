@@ -67,3 +67,10 @@ export function formatarMoeda(valor?: number | null, fallback = 'R$ 0,00'): stri
     currency: 'BRL',
   });
 }
+
+/**
+ * Formata quantidades com separador de milhar (ex: 1.284).
+ */
+export function formatarNumero(valor: number): string {
+  return valor.toLocaleString('pt-BR');
+}

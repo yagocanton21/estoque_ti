@@ -8,7 +8,7 @@
   margin: 0 0 1rem;
   padding: 0.8rem 1rem;
   border: 1px solid var(--glass-border);
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(255, 255, 255, 0.035);
   font-size: 0.9rem;
 }
@@ -65,6 +65,40 @@
 
 @keyframes spin {
   to { transform: rotate(360deg); }
+}
+
+.feedback-message.feedback-flutuante {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  left: 1rem;
+  z-index: 1500;
+  max-width: 520px;
+  margin: 0 auto;
+  /* fundo opaco por baixo da cor do aviso */
+  background-color: #2f333d;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transition: transform 400ms ease, opacity 400ms ease;
+
+  @starting-style {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.feedback-flutuante.feedback-success { background-image: linear-gradient(rgba(16, 185, 129, 0.16), rgba(16, 185, 129, 0.16)); }
+.feedback-flutuante.feedback-error { background-image: linear-gradient(rgba(239, 68, 68, 0.16), rgba(239, 68, 68, 0.16)); }
+.feedback-flutuante.feedback-loading,
+.feedback-flutuante.feedback-info { background-image: linear-gradient(rgba(96, 165, 250, 0.14), rgba(96, 165, 250, 0.14)); }
+
+@media (prefers-reduced-motion: reduce) {
+  .feedback-message.feedback-flutuante {
+    transition: opacity 200ms ease;
+
+    @starting-style {
+      transform: none;
+    }
+  }
 }
 
 @media (max-width: 480px) {

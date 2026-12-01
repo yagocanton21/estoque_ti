@@ -13,7 +13,7 @@
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
   border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(239, 68, 68, 0.12);
   color: #fca5a5;
   font-size: 0.88rem;
@@ -30,9 +30,11 @@
   border-radius: 4px;
 }
 
-.budget-modal-error-close:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .budget-modal-error-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+  }
 }
 
 .budget-section {
@@ -47,7 +49,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.65rem 0.75rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   color: var(--text-main);
   cursor: pointer;
   list-style: none;
@@ -57,8 +59,10 @@
   display: none;
 }
 
-.budget-collapsible > summary:hover {
-  background: rgba(255, 255, 255, 0.04);
+@media (hover: hover) and (pointer: fine) {
+  .budget-collapsible > summary:hover {
+    background: rgba(255, 255, 255, 0.04);
+  }
 }
 
 .budget-collapsible > summary > span:first-child {
@@ -110,13 +114,15 @@
   padding: 0.7rem 0.85rem;
   border: 1px solid var(--glass-border);
   border-left: 3px solid transparent;
-  border-radius: 9px;
+  border-radius: var(--raio-controle);
   background: rgba(0, 0, 0, 0.13);
 }
 
-.budget-comparison-row:hover {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.025);
+@media (hover: hover) and (pointer: fine) {
+  .budget-comparison-row:hover {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.025);
+  }
 }
 
 .budget-comparison-selected {
@@ -180,7 +186,7 @@
 .budget-row-button {
   min-height: 34px;
   padding: 0.4rem 0.65rem;
-  border-radius: 7px;
+  border-radius: var(--raio-controle);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -263,13 +269,16 @@
   font-size: 0.88rem;
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.modal-tab-btn:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 6px 6px 0 0;
+@media (hover: hover) and (pointer: fine) {
+  .modal-tab-btn:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 6px 6px 0 0;
+  }
 }
 
 .modal-tab-btn.active {
@@ -292,7 +301,7 @@
 
 .budget-empty-notice {
   padding: 1.5rem;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(255, 255, 255, 0.025);
   border: 1px dashed var(--glass-border);
   text-align: center;

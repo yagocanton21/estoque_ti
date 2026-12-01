@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CampoQuantidade } from '../estoque/CampoQuantidade';
 import '../estoque/FormEstoque.css';
 
@@ -20,6 +20,14 @@ export function ModalNovoEmprestimo({ salvando, erro, onClose, onSalvar }: Modal
   const [itemNome, setItemNome] = useState('');
   const [pessoa, setPessoa] = useState('');
   const [quantidade, setQuantidade] = useState(1);
+
+  useEffect(() => {
+    const fecharComEsc = (evento: KeyboardEvent) => {
+      if (evento.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', fecharComEsc);
+    return () => document.removeEventListener('keydown', fecharComEsc);
+  }, [onClose]);
 
   const enviar = (evento: React.FormEvent) => {
     evento.preventDefault();
