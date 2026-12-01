@@ -39,6 +39,22 @@ export function formatarDataCurta(valor?: string | null, fallback = '-'): string
 }
 
 /**
+ * Há quanto tempo a data passou, contando dias do calendário ("hoje", "há 3 dias").
+ */
+export function formatarTempoDesde(valor?: string | null, agora = new Date()): string {
+  if (!valor) return '';
+
+  const possuiFuso = /(?:Z|[+-]\d{2}:\d{2})$/.test(valor);
+  const data = new Date(possuiFuso ? valor : `${valor}Z`);
+  if (isNaN(data.getTime())) return '';
+
+  const meiaNoite = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const dias = Math.round((meiaNoite(agora) - meiaNoite(data)) / 86_400_000);
+  if (dias <= 0) return 'hoje';
+  return dias === 1 ? 'ontem' : `há ${dias} dias`;
+}
+
+/**
  * Formata valores numéricos como moeda brasileira (ex: R$ 1.250,50).
  */
 export function formatarMoeda(valor?: number | null, fallback = 'R$ 0,00'): string {
