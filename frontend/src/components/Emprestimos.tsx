@@ -4,7 +4,6 @@ import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { formatarDataCurta, formatarTempoDesde } from '../utils/formatters';
 import { ModalNovoEmprestimo, type NovoEmprestimo } from './emprestimos/ModalNovoEmprestimo';
 import './emprestimos/EmprestimosAtivos.css';
-import './Emprestimos.css';
 
 interface EmprestimoItem {
   id: number;
@@ -26,6 +25,7 @@ export function Emprestimos({ onNavigate }: EmprestimosProps) {
   const [busca, setBusca] = useState('');
   const [page, setPage] = useState(1);
   const emEnvioRef = useRef(false);
+  const botaoNovoRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -100,7 +100,7 @@ export function Emprestimos({ onNavigate }: EmprestimosProps) {
     setErroCadastro(null);
     try {
       await axios.post('/api/emprestimos/', dados);
-      setCadastrando(false);
+      fecharCadastro();
       setPage(1);
       carregarDados(1);
       setFeedback({ type: 'success', text: `Empréstimo de “${dados.item_nome}” para ${dados.pessoa} registrado com sucesso.` });
@@ -113,6 +113,12 @@ export function Emprestimos({ onNavigate }: EmprestimosProps) {
       emEnvioRef.current = false;
       setSalvando(false);
     }
+  };
+
+  // devolve o foco ao botão que abriu a janela
+  const fecharCadastro = () => {
+    setCadastrando(false);
+    botaoNovoRef.current?.focus();
   };
 
   const abrirCadastro = () => {
@@ -157,7 +163,7 @@ export function Emprestimos({ onNavigate }: EmprestimosProps) {
           <button type="button" className="btn btn-outline" onClick={() => onNavigate('historico_devolucoes')}>
             Histórico de devoluções
           </button>
-          <button type="button" className="btn btn-primary" onClick={abrirCadastro}>
+          <button ref={botaoNovoRef} type="button" className="btn btn-primary" onClick={abrirCadastro}>
             + Novo empréstimo
           </button>
         </div>
@@ -178,8 +184,8 @@ export function Emprestimos({ onNavigate }: EmprestimosProps) {
         aria-label="Buscar empréstimos ativos"
       />
 
-      <div className="emprestimos-lista">
-        {carregando ? (
+      <div className={`emprestimos-lista${carregando ? ' atualizando' : ''}`} aria-busy={carregando}>
+        {carregando && emprestimos.length === 0 ? (
           <p className="emprestimos-vazio">Carregando empréstimos...</p>
         ) : emprestimos.length === 0 ? (
           <p className="emprestimos-vazio">
@@ -239,7 +245,7 @@ export function Emprestimos({ onNavigate }: EmprestimosProps) {
         <ModalNovoEmprestimo
           salvando={salvando}
           erro={erroCadastro}
-          onClose={() => setCadastrando(false)}
+          onClose={fecharCadastro}
           onSalvar={registrarEmprestimo}
         />
       )}

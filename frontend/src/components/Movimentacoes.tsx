@@ -27,6 +27,7 @@ const TIPOS: { valor: TipoMovimentacao; rotulo: string; descricao: string }[] = 
 export function Movimentacoes() {
   const [busca, setBusca] = useState('');
   const [sugestoes, setSugestoes] = useState<Produto[]>([]);
+  const [termoRespondido, setTermoRespondido] = useState('');
   const [produtoSelecionado, setProdutoSelecionado] = useState<Produto | null>(null);
   const [tipo, setTipo] = useState<TipoMovimentacao>('saida');
   const [quantidade, setQuantidade] = useState(1);
@@ -41,16 +42,25 @@ export function Movimentacoes() {
   useEffect(() => {
     if (busca.length <= 1 || produtoSelecionado) return;
 
+    let ativo = true;
     const timeout = window.setTimeout(() => {
       axios.get(`/api/itens/buscar?q=${encodeURIComponent(busca)}`)
-        .then((resposta) => setSugestoes(resposta.data))
+        .then((resposta) => {
+          // ignora a resposta de um termo que já mudou
+          if (!ativo) return;
+          setSugestoes(resposta.data);
+          setTermoRespondido(busca);
+        })
         .catch((error) => {
           console.error('Erro ao procurar produtos:', error);
           setFeedback({ type: 'error', text: 'Não foi possível procurar produtos. Tente novamente.' });
         });
     }, 300);
 
-    return () => window.clearTimeout(timeout);
+    return () => {
+      ativo = false;
+      window.clearTimeout(timeout);
+    };
   }, [busca, produtoSelecionado]);
 
   const registrarMovimentacao = async (evento: React.FormEvent) => {
@@ -171,7 +181,7 @@ export function Movimentacoes() {
         <p>Registre entradas, saídas ou corrija o saldo após uma contagem física.</p>
       </div>
 
-      <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
+      <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} flutuante />
 
       <div className="movimento-tipos" role="group" aria-label="O que aconteceu?">
         {TIPOS.map(({ valor, rotulo, descricao }) => (
@@ -214,6 +224,10 @@ export function Movimentacoes() {
               </div>
               {!produtoSelecionado && <small>Digite pelo menos duas letras e selecione o produto na lista.</small>}
             </div>
+
+            {!produtoSelecionado && busca.length > 1 && termoRespondido === busca && sugestoes.length === 0 && (
+              <p className="product-sem-resultado" role="status">Nenhum produto encontrado.</p>
+            )}
 
             {sugestoes.length > 0 && (
               <div className="product-suggestions" role="listbox" aria-label="Produtos encontrados">

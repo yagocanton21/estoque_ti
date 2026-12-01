@@ -21,7 +21,7 @@
   background: rgba(255, 255, 255, 0.025);
   border: 1px solid var(--glass-border);
   padding: 1rem 1.25rem;
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
 }
 
 .price-search-form {
@@ -47,7 +47,7 @@
 .price-search-input {
   width: 100%;
   padding: 0.75rem 2.5rem 0.75rem 2.4rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   border: 1px solid rgba(255, 255, 255, 0.1);
   background: rgba(0, 0, 0, 0.25);
   color: var(--text-main);
@@ -73,8 +73,10 @@
   line-height: 1;
 }
 
-.clear-search-btn:hover {
-  color: var(--text-main);
+@media (hover: hover) and (pointer: fine) {
+  .clear-search-btn:hover {
+    color: var(--text-main);
+  }
 }
 
 .price-search-btn {
@@ -92,7 +94,7 @@
 
 .price-kpi-card {
   padding: 1rem 1.15rem;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.07);
   display: flex;
@@ -167,16 +169,19 @@
 }
 
 .order-history-card {
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.08);
   overflow: hidden;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.order-history-card:hover {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.045);
+@media (hover: hover) and (pointer: fine) {
+  .order-history-card:hover {
+    border-color: rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.045);
+  }
 }
 
 .order-history-card.is-expanded {
@@ -257,7 +262,7 @@
 
 .order-quantity-tag {
   padding: 0.15rem 0.5rem;
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-muted);
   font-size: 0.78rem;
@@ -380,7 +385,7 @@
   align-items: center;
   gap: 0.45rem;
   padding: 0.45rem 0.95rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   font-size: 0.82rem;
   font-weight: 600;
   text-decoration: none;
@@ -395,7 +400,7 @@
 
 .quote-card-item {
   padding: 1rem;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -405,9 +410,11 @@
   transition: transform 0.2s, border-color 0.2s;
 }
 
-.quote-card-item:hover {
-  transform: translateY(-2px);
-  border-color: rgba(255, 255, 255, 0.16);
+@media (hover: hover) and (pointer: fine) {
+  .quote-card-item:hover {
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.16);
+  }
 }
 
 .quote-card-item.is-winner {
@@ -494,26 +501,31 @@
   transition: color 0.15s;
 }
 
-.btn-store-link:hover {
-  color: #93c5fd;
-  text-decoration: underline;
+@media (hover: hover) and (pointer: fine) {
+  .btn-store-link:hover {
+    color: #93c5fd;
+    text-decoration: underline;
+  }
 }
 
 .btn-reuse-quote {
   padding: 0.35rem 0.75rem;
-  border-radius: 6px;
+  border-radius: var(--raio-controle);
   background: rgba(0, 85, 255, 0.15);
   border: 1px solid rgba(0, 85, 255, 0.35);
   color: #93c5fd;
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.btn-reuse-quote:hover {
-  background: rgba(0, 85, 255, 0.25);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-reuse-quote:hover {
+    background: rgba(0, 85, 255, 0.25);
+    transform: translateY(-1px);
+  }
 }
 
 /* Responsividade */
@@ -546,13 +558,13 @@
   color: var(--text-muted);
   background: rgba(255, 255, 255, 0.02);
   border: 1px dashed var(--glass-border);
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   gap: 0.5rem;
 }
 
 .price-history-error {
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.3);
   color: #fca5a5;
@@ -572,4 +584,47 @@
   color: var(--text-muted);
   font-size: 0.88rem;
   font-weight: 500;
+}
+
+/* nomes longos de produto ou fornecedor quebram a linha sem empurrar o restante */
+.order-main-info,
+.order-winner-preview {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.order-main-info {
+  flex-basis: 0;
+}
+
+.order-summary-side {
+  flex-shrink: 1;
+  justify-content: flex-end;
+  max-width: 60%;
+  min-width: 0;
+}
+
+.order-winner-preview {
+  text-align: right;
+}
+
+.order-badges-group {
+  flex-shrink: 0;
+}
+
+@media (max-width: 768px) {
+  .order-main-info {
+    flex-basis: auto;
+    width: 100%;
+  }
+
+  .order-summary-side {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    max-width: 100%;
+  }
+
+  .order-winner-preview {
+    text-align: left;
+  }
 }

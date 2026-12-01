@@ -54,6 +54,13 @@
   }
 }
 
+/* a coluna do valor em reais se alarga em vez de quebrar o número */
+@media (min-width: 1101px) {
+  .compras-totais .kpi-panel {
+    grid-auto-columns: minmax(max-content, 1fr);
+  }
+}
+
 /* o valor em reais precisa caber em meia tela de celular */
 @media (max-width: 480px) {
   .compras-totais .kpi-icon {
@@ -62,6 +69,12 @@
 
   .compras-totais .kpi-number {
     font-size: 1.2rem;
+  }
+
+  /* valor e entregues ocupam a linha inteira */
+  .compras-totais .kpi-item:nth-child(n + 3) {
+    grid-column: 1 / -1;
+    border-left: none;
   }
 
   .compras-header-actions,
@@ -93,12 +106,15 @@
   font-weight: 500;
   cursor: pointer;
   position: relative;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.purchase-nav-tab:hover {
-  color: var(--text-main);
-  background: rgba(255, 255, 255, 0.03);
+@media (hover: hover) and (pointer: fine) {
+  .purchase-nav-tab:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.03);
+  }
 }
 
 .purchase-nav-tab.active {
@@ -134,7 +150,7 @@
   margin-bottom: 1rem;
   padding: 0 0.9rem;
   border: 1px solid var(--glass-border);
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(0, 0, 0, 0.2);
   color: var(--text-main);
   font: inherit;

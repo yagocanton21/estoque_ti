@@ -25,7 +25,7 @@
   width: 100%;
   margin: 0;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   background: linear-gradient(135deg, rgba(0, 85, 255, 0.1), rgba(255, 255, 255, 0.03) 55%);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
 }
@@ -49,7 +49,7 @@
   justify-content: center;
   width: 38px;
   height: 38px;
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: color-mix(in srgb, currentColor 16%, transparent);
 }
 
@@ -74,6 +74,7 @@
 }
 
 .kpi-number {
+  font-variant-numeric: tabular-nums;
   color: var(--text-main);
   font-size: 1.4rem;
   font-weight: 700;
@@ -108,6 +109,11 @@ button.kpi-item {
   font: inherit;
   text-align: left;
   cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+
+button.kpi-item:active {
+  transform: scale(0.97);
 }
 
 /* o primeiro cartão clicável não herda a borda padrão do botão */
@@ -115,8 +121,10 @@ button.kpi-item:first-child {
   border-left: none;
 }
 
-button.kpi-item:hover {
-  background: rgba(255, 255, 255, 0.05);
+@media (hover: hover) and (pointer: fine) {
+  button.kpi-item:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
 }
 
 button.kpi-item[aria-pressed='true'] {

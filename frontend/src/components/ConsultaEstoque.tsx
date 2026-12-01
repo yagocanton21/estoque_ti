@@ -5,6 +5,7 @@ import type { Item, EdicaoItem, FiltroEstoque } from './estoque/types';
 import { CardProduto } from './estoque/CardProduto';
 import { ModalEdicaoEstoque } from './estoque/ModalEdicaoEstoque';
 import { ModalFichaProduto } from './estoque/ModalFichaProduto';
+import { formatarNumero } from '../utils/formatters';
 import './estoque/ConsultaEstoque.css';
 
 const filtros: { valor: FiltroEstoque; rotulo: string; descricao: string }[] = [
@@ -142,8 +143,12 @@ export function ConsultaEstoque() {
           <p>Consulte os produtos e mantenha as informações atualizadas.</p>
         </div>
         <div className="inventory-total">
-          <strong>{total}</strong>
-          <span>{busca.trim() ? 'resultados encontrados' : 'produtos cadastrados'}</span>
+          <strong>{formatarNumero(total)}</strong>
+          <span>
+            {busca.trim()
+              ? total === 1 ? 'resultado encontrado' : 'resultados encontrados'
+              : total === 1 ? 'produto cadastrado' : 'produtos cadastrados'}
+          </span>
         </div>
       </div>
 

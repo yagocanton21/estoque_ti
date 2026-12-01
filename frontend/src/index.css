@@ -19,6 +19,15 @@
   /* Glassmorphism */
   --glass-border: rgba(255, 255, 255, 0.05);
   --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+
+  /* Curva das entradas e do retorno ao toque */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Cantos, bordas e sombra usados em todas as telas */
+  --raio-controle: 8px;
+  --raio-painel: 12px;
+  --borda-painel: rgba(255, 255, 255, 0.1);
+  --sombra-painel: 0 6px 20px rgba(0, 0, 0, 0.18);
 }
 
 * {
@@ -66,19 +75,26 @@ h2 {
 /* Glass Card */
 .card {
   background: var(--bg-card);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
+  border: 1px solid var(--borda-painel);
+  border-radius: var(--raio-painel);
   padding: 1.5rem;
-  box-shadow: var(--glass-shadow);
-  transition: transform 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+  box-shadow: var(--sombra-painel);
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  background: var(--bg-card-hover);
-  box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.45);
+/* Todo botão responde ao toque e mostra o foco do teclado.
+   :where() não soma especificidade, então cada componente pode ajustar. */
+:where(button) {
+  font-family: inherit;
+  transition: transform 160ms var(--ease-out);
+}
+
+:where(button:not(:disabled)):active {
+  transform: scale(0.97);
+}
+
+:where(button, a, summary, [tabindex]):focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
 }
 
 /* Buttons */
@@ -88,13 +104,14 @@ h2 {
   justify-content: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   font-family: 'Inter', sans-serif;
   font-weight: 500;
   font-size: 0.9rem;
   cursor: pointer;
   border: none;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, filter 160ms ease, opacity 160ms ease;
 }
 
 .btn-primary {
@@ -103,10 +120,12 @@ h2 {
   box-shadow: 0 4px 15px rgba(0, 85, 255, 0.3);
 }
 
-.btn-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 85, 255, 0.5);
-  filter: brightness(1.1);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0, 85, 255, 0.5);
+    filter: brightness(1.1);
+  }
 }
 
 .btn-outline {
@@ -115,17 +134,20 @@ h2 {
   border: 1px solid var(--glass-border);
 }
 
-.btn-outline:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: var(--text-muted);
+@media (hover: hover) and (pointer: fine) {
+  .btn-outline:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--text-muted);
+  }
 }
 
-.btn:active {
-  transform: translateY(1px);
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
-.btn:focus {
-  outline: none;
+.btn:focus-visible {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
 }
 
 .btn:disabled {
@@ -181,7 +203,7 @@ option {
   width: 100%;
   padding: 0.75rem;
   border: 1px solid var(--glass-border);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background-color: rgba(0, 0, 0, 0.2);
   color: var(--text-main);
   font: inherit;
@@ -232,6 +254,12 @@ option {
   letter-spacing: 0.5px;
 }
 
+.badge-warning {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
 .badge-danger {
   background: rgba(239, 68, 68, 0.15);
   color: #fca5a5;
@@ -242,4 +270,33 @@ option {
   background: rgba(16, 185, 129, 0.15);
   color: #6ee7b7;
   border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+/* dígitos de largura fixa: colunas de números ficam alinhadas */
+.product-stock strong,
+.inventory-total strong,
+.inventory-pagination,
+.critical-list-cell strong,
+.movement-history-balance strong,
+.purchase-history-details strong {
+  font-variant-numeric: tabular-nums;
+}
+
+/* abaixo de 16px o iPhone amplia a tela ao focar o campo */
+@media (max-width: 760px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+/* quem desativa animações no sistema mantém as cores, sem deslocamentos */
+@media (prefers-reduced-motion: reduce) {
+  button:hover,
+  button:active,
+  .btn:hover,
+  .product-card:hover {
+    transform: none !important;
+  }
 }

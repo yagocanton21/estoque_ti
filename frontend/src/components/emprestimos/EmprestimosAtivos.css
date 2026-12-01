@@ -31,7 +31,7 @@
   margin-bottom: 1rem;
   padding: 0 0.9rem;
   border: 1px solid var(--glass-border);
-  border-radius: 10px;
+  border-radius: var(--raio-painel);
   background: rgba(0, 0, 0, 0.2);
   color: var(--text-main);
   font: inherit;
@@ -43,6 +43,15 @@
   flex-direction: column;
   gap: 0.6rem;
   margin-bottom: 1.5rem;
+}
+
+/* a lista anterior continua visível enquanto a nova chega */
+.emprestimos-lista {
+  transition: opacity 160ms ease;
+}
+
+.emprestimos-lista.atualizando {
+  opacity: 0.55;
 }
 
 .emprestimos-vazio {
@@ -76,13 +85,9 @@
   padding-bottom: 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-left: 3px solid var(--accent-warning);
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   background: var(--bg-card);
-  transition: background 0.15s ease;
-}
-
-.emprestimo-item:hover {
-  background: rgba(0, 85, 255, 0.06);
+  font-variant-numeric: tabular-nums;
 }
 
 .emprestimo-item h3 {
@@ -128,8 +133,19 @@
   font-weight: 600;
 }
 
-.btn.emprestimo-devolver:hover:not(:disabled) {
-  background: rgba(16, 185, 129, 0.22);
+@media (hover: hover) and (pointer: fine) {
+  .btn.emprestimo-devolver:hover:not(:disabled) {
+    background: rgba(16, 185, 129, 0.22);
+  }
+}
+
+.emprestimo-item.emprestimo-devolvido {
+  border-left-color: var(--accent-success);
+}
+
+.emprestimo-data-fim {
+  justify-self: end;
+  text-align: right;
 }
 
 .emprestimo-modal {
@@ -167,6 +183,11 @@
 
   .emprestimo-rotulo {
     display: inline;
+  }
+
+  .emprestimo-data-fim {
+    justify-self: start;
+    text-align: left;
   }
 }
 

@@ -25,7 +25,7 @@
   padding-bottom: 0.7rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-left: 3px solid #f59e0b;
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   background: var(--bg-card);
   transition: border-color 0.15s ease, background 0.15s ease;
 }
@@ -34,8 +34,10 @@
   border-left-color: #38bdf8;
 }
 
-.compra-item:hover {
-  background: rgba(0, 85, 255, 0.06);
+@media (hover: hover) and (pointer: fine) {
+  .compra-item:hover {
+    background: rgba(0, 85, 255, 0.06);
+  }
 }
 
 .compra-celula {
@@ -146,7 +148,7 @@
   gap: 0.45rem;
   height: 34px;
   padding: 0 0.85rem;
-  border-radius: 7px;
+  border-radius: var(--raio-controle);
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 600;
@@ -154,15 +156,18 @@
   background: rgba(147, 51, 234, 0.12);
   border: 1px solid rgba(168, 85, 247, 0.3);
   color: #d8b4fe;
-  transition: all 0.18s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   white-space: nowrap;
 }
 
-.btn-quote-manage:hover {
-  background: rgba(147, 51, 234, 0.22);
-  border-color: rgba(168, 85, 247, 0.5);
-  color: #ffffff;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-quote-manage:hover {
+    background: rgba(147, 51, 234, 0.22);
+    border-color: rgba(168, 85, 247, 0.5);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
 }
 
 .quote-count-badge {
@@ -188,12 +193,13 @@
   gap: 0.45rem;
   height: 34px;
   padding: 0 0.85rem;
-  border-radius: 7px;
+  border-radius: var(--raio-controle);
   font-family: inherit;
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
   white-space: nowrap;
 }
 
@@ -204,10 +210,12 @@
   box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
 }
 
-.btn-purchase-status.btn-buy:hover:not(:disabled) {
-  background: #1d4ed8;
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-purchase-status.btn-buy:hover:not(:disabled) {
+    background: #1d4ed8;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    transform: translateY(-1px);
+  }
 }
 
 .btn-purchase-status.btn-receive {
@@ -217,10 +225,12 @@
   box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
 }
 
-.btn-purchase-status.btn-receive:hover:not(:disabled) {
-  background: #047857;
-  box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .btn-purchase-status.btn-receive:hover:not(:disabled) {
+    background: #047857;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.4);
+    transform: translateY(-1px);
+  }
 }
 
 .btn-purchase-status:disabled {
@@ -236,26 +246,31 @@
   justify-content: center;
   width: 34px;
   height: 34px;
-  border-radius: 7px;
+  border-radius: var(--raio-controle);
   background: rgba(255, 255, 255, 0.035);
   border: 1px solid rgba(255, 255, 255, 0.08);
   color: #94a3b8;
   cursor: pointer;
-  transition: all 0.18s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.quick-icon-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.09);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: #f8fafc;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .quick-icon-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+    transform: translateY(-1px);
+  }
 }
 
-.quick-icon-btn.delete:hover:not(:disabled) {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: rgba(239, 68, 68, 0.35);
-  color: #fca5a5;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .quick-icon-btn.delete:hover:not(:disabled) {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+    transform: translateY(-1px);
+  }
 }
 
 .quick-icon-btn:disabled {

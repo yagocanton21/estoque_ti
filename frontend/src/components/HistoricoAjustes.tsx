@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { formatarData } from '../utils/formatters';
+import './Emprestimos.css';
 import './HistoricoMovimentacoes.css';
 
 interface Ajuste {

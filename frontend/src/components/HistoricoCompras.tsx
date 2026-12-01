@@ -212,7 +212,7 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
                     {item.tem_pdf && (
                       <button
                         type="button"
-                        className="btn btn-primary"
+                        className="btn btn-outline"
                         onClick={() => handleVisualizarPdf(item.id)}
                         title={item.pdf_nome || 'Abrir PDF do orçamento'}
                       >

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { formatarNumero } from '../../utils/formatters';
 import './KpisMaquinas.css';
 
 export interface Total {
@@ -38,7 +39,7 @@ export function PainelTotais({ numeros, resultados }: PainelTotaisProps) {
               </span>
               <span className="kpi-text">
                 <span className="kpi-label">{rotulo}</span>
-                <strong className="kpi-number">{valor}</strong>
+                <strong className="kpi-number">{typeof valor === 'number' ? formatarNumero(valor) : valor}</strong>
               </span>
             </>
           );

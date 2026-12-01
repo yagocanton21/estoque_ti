@@ -16,13 +16,17 @@
   min-width: 0;
   padding: 0.85rem 1rem;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
+  border-radius: var(--raio-painel);
   background: rgba(255, 255, 255, 0.025);
   color: var(--text-main);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  transition: transform 160ms var(--ease-out), border-color 160ms ease, background-color 160ms ease;
+}
+
+.movimento-tipo:active {
+  transform: scale(0.97);
 }
 
 .movimento-tipo-saida { --cor-tipo: #f87171; }
@@ -39,8 +43,10 @@
   font-size: 0.8rem;
 }
 
-.movimento-tipo:hover {
-  border-color: color-mix(in srgb, var(--cor-tipo) 55%, transparent);
+@media (hover: hover) and (pointer: fine) {
+  .movimento-tipo:hover {
+    border-color: color-mix(in srgb, var(--cor-tipo) 55%, transparent);
+  }
 }
 
 .movimento-tipo[aria-pressed='true'] {
@@ -70,7 +76,7 @@
   z-index: 50;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: #252830;
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
@@ -109,10 +115,16 @@
   min-width: 0;
 }
 
+.product-sem-resultado {
+  margin-top: 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 .movimento-aviso {
   padding: 0.65rem 0.8rem;
   border: 1px solid rgba(239, 68, 68, 0.4);
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(239, 68, 68, 0.1);
   color: #fca5a5;
   font-size: 0.85rem;

@@ -9,9 +9,11 @@ export type Feedback = {
 interface FeedbackMessageProps {
   feedback: Feedback | null;
   onDismiss?: () => void;
+  /** Fixa o aviso no rodapé da tela, visível mesmo com a página rolada. */
+  flutuante?: boolean;
 }
 
-export function FeedbackMessage({ feedback, onDismiss }: FeedbackMessageProps) {
+export function FeedbackMessage({ feedback, onDismiss, flutuante }: FeedbackMessageProps) {
   useEffect(() => {
     if (feedback && feedback.type !== 'loading' && onDismiss) {
       const timer = setTimeout(() => {
@@ -25,7 +27,7 @@ export function FeedbackMessage({ feedback, onDismiss }: FeedbackMessageProps) {
 
   return (
     <div
-      className={`feedback-message feedback-${feedback.type}`}
+      className={`feedback-message feedback-${feedback.type}${flutuante ? ' feedback-flutuante' : ''}`}
       role={feedback.type === 'error' ? 'alert' : 'status'}
       aria-live="polite"
     >

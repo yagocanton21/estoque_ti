@@ -1,5 +1,5 @@
 import type { ListaComprasItem, OrcamentoItem } from './types';
-import { formatarMoeda } from '../../utils/formatters';
+import { formatarMoeda, formatarNumero } from '../../utils/formatters';
 import './CardItemCompra.css';
 
 interface CardItemCompraProps {
@@ -38,7 +38,7 @@ export function CardItemCompra({
             <span className="status-dot"></span>
             {isComprado ? 'A caminho' : 'Pendente'}
           </span>
-          <span>{item.quantidade} un.</span>
+          <span>{formatarNumero(item.quantidade)} un.</span>
         </div>
       </div>
 

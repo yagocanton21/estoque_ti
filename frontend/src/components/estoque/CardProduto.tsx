@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { Item } from './types';
 import { formatarUrlFoto } from './utils';
+import { formatarNumero } from '../../utils/formatters';
 import './CardProduto.css';
 
 interface CardProdutoProps {
@@ -89,11 +90,11 @@ export function CardProduto({ item, onAbrirFicha, onAbrirEdicao, onExcluir }: Ca
 
       <div className="product-stock">
         <div>
-          <strong>{item.quantidade}</strong>
+          <strong>{formatarNumero(item.quantidade)}</strong>
           <span>em estoque</span>
         </div>
         <div>
-          <strong>{minimo}</strong>
+          <strong>{formatarNumero(minimo)}</strong>
           <span>estoque mínimo</span>
         </div>
       </div>
@@ -115,7 +116,7 @@ export function CardProduto({ item, onAbrirFicha, onAbrirEdicao, onExcluir }: Ca
 
         <button
           type="button"
-          className="btn btn-primary product-edit-button"
+          className="btn btn-outline product-edit-button"
           onClick={() => onAbrirEdicao(item)}
           title="Editar produto"
         >

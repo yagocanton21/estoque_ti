@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { formatarData } from '../utils/formatters';
+import './Emprestimos.css';
 import './HistoricoMovimentacoes.css';
 
 type TipoMovimentacao = 'entrada' | 'saida';
@@ -152,16 +153,16 @@ export function HistoricoMovimentacoes({ onNavigate }: HistoricoMovimentacoesPro
                   <p>{movimentacao.quantidade_anterior ?? '—'} → {movimentacao.quantidade_resultante ?? '—'}</p>
                 </div>
                 {(movimentacao.entregue_para || movimentacao.observacao) && (
-                  <div className="movement-history-reason" style={{ width: '100%', marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border)', flexBasis: '100%' }}>
+                  <div className="movement-history-notas">
                     {movimentacao.entregue_para && (
-                      <p style={{ marginBottom: '4px' }}>
-                        <strong style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Entregue para: </strong> 
+                      <p>
+                        <strong>Entregue para: </strong>
                         {movimentacao.entregue_para}
                       </p>
                     )}
                     {movimentacao.observacao && (
                       <p>
-                        <strong style={{ fontSize: '13px', color: 'var(--text-secondary)' }}>Observação: </strong> 
+                        <strong>Observação: </strong>
                         {movimentacao.observacao}
                       </p>
                     )}

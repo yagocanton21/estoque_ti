@@ -48,11 +48,20 @@ class EquipamentoBase(BaseModel):
         return limpo if limpo else None
 
 
-class EquipamentoCreate(EquipamentoBase):
+# Os limites valem só na entrada: registros antigos continuam sendo lidos.
+class EquipamentoEntrada(EquipamentoBase):
+    ip: Optional[str] = Field(default=None, max_length=200)
+    mac: Optional[str] = Field(default=None, max_length=100)
+    modelo: Optional[str] = Field(default=None, max_length=150)
+    local: Optional[str] = Field(default=None, max_length=150)
+    observacoes: Optional[str] = Field(default=None, max_length=1000)
+
+
+class EquipamentoCreate(EquipamentoEntrada):
     pass
 
 
-class EquipamentoUpdate(EquipamentoBase):
+class EquipamentoUpdate(EquipamentoEntrada):
     pass
 
 

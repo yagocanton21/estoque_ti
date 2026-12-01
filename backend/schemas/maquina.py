@@ -30,10 +30,21 @@ class MaquinaBase(BaseModel):
         limpo = str(valor).strip()
         return limpo if limpo else None
 
-class MaquinaCreate(MaquinaBase):
+# Os limites valem só na entrada: registros antigos continuam sendo lidos.
+class MaquinaEntrada(MaquinaBase):
+    usuario: Optional[str] = Field(default=None, max_length=150)
+    usuario_ad: Optional[str] = Field(default=None, max_length=150)
+    ip: Optional[str] = Field(default=None, max_length=200)
+    sistema_operacional: Optional[str] = Field(default=None, max_length=150)
+    office: Optional[str] = Field(default=None, max_length=150)
+    setor: Optional[str] = Field(default=None, max_length=100)
+    antivirus: Optional[str] = Field(default=None, max_length=150)
+    observacoes: Optional[str] = Field(default=None, max_length=1000)
+
+class MaquinaCreate(MaquinaEntrada):
     pass
 
-class MaquinaUpdate(MaquinaBase):
+class MaquinaUpdate(MaquinaEntrada):
     pass
 
 class MaquinaResponse(MaquinaBase):

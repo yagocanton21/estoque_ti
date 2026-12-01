@@ -8,21 +8,24 @@
 }
 
 .product-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
   display: flex;
   flex-direction: column;
   min-height: 270px;
   padding: 1.25rem;
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: var(--raio-painel);
   background: var(--bg-card);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
   transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
 }
 
-.product-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(0, 85, 255, 0.35);
-  background: var(--bg-card-hover);
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    border-color: rgba(0, 85, 255, 0.35);
+    background: var(--bg-card-hover);
+  }
 }
 
 .product-card-critical {
@@ -88,6 +91,7 @@
 
 .product-card-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.45rem;
   margin-top: 0.75rem;
@@ -111,10 +115,12 @@
   gap: 0.4rem;
 }
 
-.product-btn-sheet:hover {
-  background: rgba(96, 165, 250, 0.2);
-  border-color: #60a5fa;
-  color: #fff;
+@media (hover: hover) and (pointer: fine) {
+  .product-btn-sheet:hover {
+    background: rgba(96, 165, 250, 0.2);
+    border-color: #60a5fa;
+    color: #fff;
+  }
 }
 
 .product-edit-button {
@@ -132,19 +138,22 @@
   width: 38px;
   height: 38px;
   flex: 0 0 38px;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   border: 1px solid rgba(239, 68, 68, 0.3);
   background: rgba(239, 68, 68, 0.08);
   color: #fca5a5;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease,
+    color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
 }
 
-.product-btn-delete:hover {
-  background: rgba(239, 68, 68, 0.25);
-  border-color: #ef4444;
-  color: #fff;
-  transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+  .product-btn-delete:hover {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: #ef4444;
+    color: #fff;
+    transform: translateY(-1px);
+  }
 }
 
 @media (max-width: 600px) {
@@ -157,7 +166,7 @@
     min-width: 0;
     min-height: 235px;
     padding: 0.75rem;
-    border-radius: 10px;
+    border-radius: var(--raio-painel);
   }
 
   .product-card-header {
@@ -199,5 +208,17 @@
     min-height: 40px;
     padding: 0.5rem;
     font-size: 0.75rem;
+  }
+}
+
+/* cartões estreitos: a ficha ocupa uma linha e Editar e Excluir ficam abaixo */
+@media (max-width: 600px) {
+  .product-btn-sheet {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .product-edit-button {
+    flex: 1 1 0;
   }
 }

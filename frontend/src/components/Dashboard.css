@@ -42,13 +42,6 @@
   padding: 1.1rem;
 }
 
-/* os painéis são só leitura: sem o efeito de levantar do cartão */
-.card.dashboard-panel:hover {
-  transform: none;
-  background: var(--bg-card);
-  box-shadow: var(--glass-shadow);
-}
-
 .dashboard-card-header {
   display: flex;
   align-items: center;
@@ -79,7 +72,7 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 0.75rem 1rem;
-  border-radius: 8px;
+  border-radius: var(--raio-controle);
   background: rgba(255, 255, 255, 0.03);
 }
 

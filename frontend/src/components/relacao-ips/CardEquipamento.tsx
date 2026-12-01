@@ -38,7 +38,7 @@ export function CardEquipamento({
         <span className="ml-primary ml-regular" title={eq.modelo || ''}>
           {eq.modelo || <span className="ml-muted">—</span>}
         </span>
-        <span className="ml-secondary ml-mac">{eq.mac || '—'}</span>
+        <span className="ml-secondary ml-mac" title={eq.mac || undefined}>{eq.mac || '—'}</span>
       </div>
 
       <div className="ml-cell ml-setor">
