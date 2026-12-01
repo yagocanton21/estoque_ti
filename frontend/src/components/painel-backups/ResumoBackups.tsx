@@ -53,11 +53,11 @@ export function ResumoBackups({ resumo, erro, onVerTodos }: ResumoBackupsProps) 
   }
 
   return (
-    <div className="card dashboard-backup-card">
-      <div className="flex justify-between items-center dashboard-card-header">
+    <section className="card dashboard-panel">
+      <div className="dashboard-card-header">
         <h2>Backups</h2>
-        <button className="btn btn-primary" onClick={onVerTodos}>
-          Ver Backups
+        <button type="button" className="btn btn-outline" onClick={onVerTodos}>
+          Ver backups
         </button>
       </div>
 
@@ -91,6 +91,6 @@ export function ResumoBackups({ resumo, erro, onVerTodos }: ResumoBackupsProps) 
           Mostrando {ITENS_EM_DESTAQUE} de {itens.length} itens que precisam de atenção.
         </p>
       )}
-    </div>
+    </section>
   );
 }

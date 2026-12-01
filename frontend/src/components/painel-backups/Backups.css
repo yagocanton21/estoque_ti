@@ -450,15 +450,6 @@
 /* ==========================================================================
    Resumo na Visão Geral
    ========================================================================== */
-.dashboard-backup-card {
-  grid-column: 1 / -1;
-  margin-top: 1rem;
-}
-
-.dashboard-backup-card:hover {
-  transform: none;
-}
-
 .dashboard-backup-status {
   display: flex;
   align-items: center;
