@@ -1,9 +1,52 @@
 /* ==========================================================================
    Registro de Movimentações (Entrada, Saída, Ajuste)
    ========================================================================== */
-.centered-form-page {
-  width: min(700px, 100%);
-  margin: 0 auto;
+.movimento-tipos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.movimento-tipo {
+  --cor-tipo: #60a5fa;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-main);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.movimento-tipo-saida { --cor-tipo: #f87171; }
+.movimento-tipo-entrada { --cor-tipo: #34d399; }
+.movimento-tipo-ajuste { --cor-tipo: #fbbf24; }
+
+.movimento-tipo strong {
+  color: var(--cor-tipo);
+  font-size: 1.05rem;
+}
+
+.movimento-tipo span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.movimento-tipo:hover {
+  border-color: color-mix(in srgb, var(--cor-tipo) 55%, transparent);
+}
+
+.movimento-tipo[aria-pressed='true'] {
+  border-color: var(--cor-tipo);
+  background: color-mix(in srgb, var(--cor-tipo) 14%, transparent);
+  box-shadow: inset 0 -3px 0 var(--cor-tipo);
 }
 
 .product-picker {
@@ -62,30 +105,34 @@
   font-size: 0.78rem;
 }
 
-.selected-product {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 0.65rem;
+.product-picker-input input {
+  min-width: 0;
+}
+
+.movimento-aviso {
   padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(239, 68, 68, 0.4);
   border-radius: 8px;
-  background: rgba(16, 185, 129, 0.1);
-  color: #a7f3d0;
+  background: rgba(239, 68, 68, 0.1);
+  color: #fca5a5;
   font-size: 0.85rem;
 }
 
-.adjustment-preview {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 1rem;
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  border-radius: 10px;
-  background: rgba(245, 158, 11, 0.08);
-  color: #fde68a;
-}
+@media (max-width: 600px) {
+  .movimento-tipos {
+    gap: 0.5rem;
+  }
 
-.adjustment-preview strong {
-  font-size: 1.2rem;
+  .movimento-tipo {
+    align-items: center;
+    padding: 0.75rem 0.5rem;
+  }
+
+  .movimento-tipo span {
+    display: none;
+  }
+
+  .product-picker-input {
+    flex-direction: column;
+  }
 }

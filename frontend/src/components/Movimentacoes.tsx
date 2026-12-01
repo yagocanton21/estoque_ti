@@ -1,15 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import { FeedbackMessage, type Feedback } from './FeedbackMessage';
+import { CampoQuantidade } from './estoque/CampoQuantidade';
+import { FotoProduto } from './estoque/FotoProduto';
+import './estoque/FormEstoque.css';
 import './Movimentacoes.css';
 
 interface Produto {
   id: number;
   nome: string;
   quantidade: number;
+  marca: string | null;
+  modelo: string | null;
+  quantidade_minima: number | null;
+  foto_url?: string | null;
 }
 
 type TipoMovimentacao = 'entrada' | 'saida' | 'ajuste';
+
+const TIPOS: { valor: TipoMovimentacao; rotulo: string; descricao: string }[] = [
+  { valor: 'saida', rotulo: 'Saída', descricao: 'Produtos foram retirados' },
+  { valor: 'entrada', rotulo: 'Entrada', descricao: 'Produtos chegaram' },
+  { valor: 'ajuste', rotulo: 'Ajuste', descricao: 'A contagem real está diferente' },
+];
 
 export function Movimentacoes() {
   const [busca, setBusca] = useState('');
@@ -146,8 +159,13 @@ export function Movimentacoes() {
     setObservacao('');
   };
 
+  const saldoAtual = produtoSelecionado?.quantidade ?? 0;
+  const saldoDepois = tipo === 'ajuste' ? novaQuantidade : tipo === 'entrada' ? saldoAtual + quantidade : saldoAtual - quantidade;
+  const diferenca = saldoDepois - saldoAtual;
+  const minimo = produtoSelecionado?.quantidade_minima ?? 0;
+
   return (
-    <div className="centered-form-page">
+    <>
       <div className="page-introduction">
         <h1>Movimentar Estoque</h1>
         <p>Registre entradas, saídas ou corrija o saldo após uma contagem física.</p>
@@ -155,12 +173,26 @@ export function Movimentacoes() {
 
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
 
-      <div className="card">
-        <form onSubmit={registrarMovimentacao} className="simple-form">
+      <div className="movimento-tipos" role="group" aria-label="O que aconteceu?">
+        {TIPOS.map(({ valor, rotulo, descricao }) => (
+          <button
+            key={valor}
+            type="button"
+            className={`movimento-tipo movimento-tipo-${valor}`}
+            aria-pressed={tipo === valor}
+            onClick={() => setTipo(valor)}
+          >
+            <strong>{rotulo}</strong>
+            <span>{descricao}</span>
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={registrarMovimentacao} className="estoque-form">
+        <div className="estoque-form-campos estoque-bloco">
           <div className="product-picker">
-            <label className="form-field" htmlFor="movimento-produto">
-              <span>Produto</span>
-              <small>Digite pelo menos duas letras e selecione o produto na lista.</small>
+            <div className="form-field">
+              <label htmlFor="movimento-produto">Produto</label>
               <div className="product-picker-input">
                 <input
                   id="movimento-produto"
@@ -180,7 +212,8 @@ export function Movimentacoes() {
                   <button type="button" onClick={trocarProduto} className="btn btn-outline">Trocar produto</button>
                 )}
               </div>
-            </label>
+              {!produtoSelecionado && <small>Digite pelo menos duas letras e selecione o produto na lista.</small>}
+            </div>
 
             {sugestoes.length > 0 && (
               <div className="product-suggestions" role="listbox" aria-label="Produtos encontrados">
@@ -192,38 +225,17 @@ export function Movimentacoes() {
                 ))}
               </div>
             )}
-
-            {produtoSelecionado && (
-              <div className="selected-product" role="status">
-                <span aria-hidden="true">✓</span>
-                <span><strong>Produto selecionado:</strong> {produtoSelecionado.nome} · Estoque atual: {produtoSelecionado.quantidade}</span>
-              </div>
-            )}
           </div>
-
-          <label className="form-field" htmlFor="movimento-tipo">
-            <span>O que aconteceu?</span>
-            <select id="movimento-tipo" value={tipo} onChange={(evento) => setTipo(evento.target.value as TipoMovimentacao)}>
-              <option value="saida">Saída — produtos foram retirados</option>
-              <option value="entrada">Entrada — produtos chegaram</option>
-              <option value="ajuste">Ajuste — a contagem real está diferente</option>
-            </select>
-          </label>
 
           {tipo === 'ajuste' ? (
             <>
-              <label className="form-field" htmlFor="movimento-nova-quantidade">
-                <span>Quantidade encontrada na contagem</span>
-                <input
-                  id="movimento-nova-quantidade"
-                  type="number"
-                  value={novaQuantidade}
-                  onChange={(evento) => setNovaQuantidade(Number(evento.target.value))}
-                  required
-                  min="0"
-                />
-                <small>Informe o total que existe fisicamente agora.</small>
-              </label>
+              <CampoQuantidade
+                id="movimento-nova-quantidade"
+                rotulo="Quantidade encontrada na contagem"
+                valor={novaQuantidade}
+                onChange={setNovaQuantidade}
+                ajuda="Informe o total que existe fisicamente agora."
+              />
 
               <label className="form-field" htmlFor="movimento-motivo">
                 <span>Motivo do ajuste</span>
@@ -239,27 +251,16 @@ export function Movimentacoes() {
                 />
                 <small>Obrigatório. Esse texto ficará salvo no histórico.</small>
               </label>
-
-              {produtoSelecionado && (
-                <div className="adjustment-preview" aria-live="polite">
-                  <span>Saldo após o ajuste</span>
-                  <strong>{produtoSelecionado.quantidade} → {novaQuantidade}</strong>
-                </div>
-              )}
             </>
           ) : (
             <>
-              <label className="form-field" htmlFor="movimento-quantidade">
-                <span>Quantidade</span>
-                <input
-                  id="movimento-quantidade"
-                  type="number"
-                  value={quantidade}
-                  onChange={(evento) => setQuantidade(Number(evento.target.value))}
-                  required
-                  min="1"
-                />
-              </label>
+              <CampoQuantidade
+                id="movimento-quantidade"
+                rotulo="Quantidade"
+                valor={quantidade}
+                minimo={1}
+                onChange={setQuantidade}
+              />
 
               {tipo === 'saida' && (
                 <label className="form-field" htmlFor="movimento-entregue-para">
@@ -291,12 +292,50 @@ export function Movimentacoes() {
             </>
           )}
 
-          <button type="submit" className="btn btn-primary primary-form-action" disabled={salvando}>
+        </div>
+
+        <aside className="estoque-form-lateral estoque-bloco estoque-lateral" aria-label="Resumo" aria-live="polite">
+          <h2>Resumo</h2>
+          {produtoSelecionado ? (
+            <>
+              <FotoProduto url={produtoSelecionado.foto_url} nome={produtoSelecionado.nome} />
+              <div>
+                <p className="estoque-lateral-nome">{produtoSelecionado.nome}</p>
+                <p className="estoque-lateral-detalhe">
+                  {[produtoSelecionado.marca, produtoSelecionado.modelo].filter(Boolean).join(' • ') || 'Marca e modelo não informados'}
+                </p>
+              </div>
+              <dl className="estoque-numeros">
+                <div>
+                  <dt>Estoque atual</dt>
+                  <dd>{saldoAtual}</dd>
+                </div>
+                <div>
+                  <dt>{TIPOS.find((t) => t.valor === tipo)?.rotulo}</dt>
+                  <dd>{diferenca > 0 ? `+${diferenca}` : diferenca}</dd>
+                </div>
+                <div>
+                  <dt>Estoque depois</dt>
+                  <dd className="estoque-numero-destaque">{saldoDepois}</dd>
+                </div>
+              </dl>
+              {saldoDepois < 0 ? (
+                <p className="movimento-aviso">A saída é maior que o estoque atual.</p>
+              ) : (
+                saldoDepois < minimo && <p className="movimento-aviso">Ficará abaixo do mínimo ({minimo}).</p>
+              )}
+            </>
+          ) : (
+            <p className="estoque-lateral-vazio">Selecione um produto para ver o estoque atual e como ele ficará.</p>
+          )}
+        </aside>
+
+        <div className="estoque-form-acoes">
+          <button type="submit" className="btn btn-primary" disabled={salvando}>
             {salvando ? 'Registrando...' : tipo === 'ajuste' ? 'Confirmar Ajuste de Estoque' : `Registrar ${tipo === 'entrada' ? 'Entrada' : 'Saída'}`}
           </button>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </>
   );
 }
-
