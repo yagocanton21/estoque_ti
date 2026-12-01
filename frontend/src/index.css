@@ -197,12 +197,6 @@ option {
   opacity: 0.6;
 }
 
-.primary-form-action {
-  margin-top: 0.5rem;
-  padding: 1rem;
-  font-size: 1rem;
-}
-
 /* Layout Utilities */
 .container {
   max-width: 1200px;

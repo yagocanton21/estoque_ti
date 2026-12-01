@@ -9,6 +9,8 @@ export interface Total {
   /** Com onClick, o cartão vira um botão de filtro. */
   onClick?: () => void;
   ativo?: boolean;
+  /** Texto ao passar o mouse, quando o clique não é um filtro. */
+  dica?: string;
 }
 
 interface PainelTotaisProps {
@@ -26,7 +28,7 @@ export function PainelTotais({ numeros, resultados }: PainelTotaisProps) {
         </span>
       )}
       <div className="kpi-panel">
-        {numeros.map(({ rotulo, valor, cor, icone, onClick, ativo }) => {
+        {numeros.map(({ rotulo, valor, cor, icone, onClick, ativo, dica }) => {
           const conteudo = (
             <>
               <span className="kpi-icon" aria-hidden="true">
@@ -47,7 +49,7 @@ export function PainelTotais({ numeros, resultados }: PainelTotaisProps) {
               className={`kpi-item kpi-${cor}`}
               onClick={onClick}
               aria-pressed={ativo}
-              title={ativo ? 'Remover filtro' : `Mostrar somente: ${rotulo}`}
+              title={dica ?? (ativo ? 'Remover filtro' : `Mostrar somente: ${rotulo}`)}
             >
               {conteudo}
             </button>

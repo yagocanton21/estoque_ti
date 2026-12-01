@@ -1,0 +1,182 @@
+/* ==========================================================================
+   Empréstimos ativos: uma linha por empréstimo, como na Lista de Compras
+   ========================================================================== */
+.emprestimos-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 2rem 0 1.25rem;
+}
+
+.emprestimos-header h1 {
+  margin-bottom: 0.35rem;
+}
+
+.emprestimos-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.emprestimos-header-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.emprestimos-busca {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 1rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--glass-border);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.emprestimos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.emprestimos-vazio {
+  padding: 2.5rem 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.emprestimo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1.2fr) 60px 140px 150px;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.1rem;
+}
+
+.emprestimos-titulos {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.emprestimos-titulos > span:last-child {
+  text-align: right;
+}
+
+.emprestimo-item {
+  padding-top: 0.7rem;
+  padding-bottom: 0.7rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--accent-warning);
+  border-radius: 12px;
+  background: var(--bg-card);
+  transition: background 0.15s ease;
+}
+
+.emprestimo-item:hover {
+  background: rgba(0, 85, 255, 0.06);
+}
+
+.emprestimo-item h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.emprestimo-item h3,
+.emprestimo-pessoa {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.emprestimo-pessoa,
+.emprestimo-quantidade {
+  font-size: 0.9rem;
+}
+
+.emprestimo-data {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.9rem;
+}
+
+.emprestimo-data small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.emprestimo-rotulo {
+  display: none;
+  color: var(--text-muted);
+}
+
+.btn.emprestimo-devolver {
+  justify-self: end;
+  padding: 0.5rem 1rem;
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  background: rgba(16, 185, 129, 0.1);
+  color: #6ee7b7;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.btn.emprestimo-devolver:hover:not(:disabled) {
+  background: rgba(16, 185, 129, 0.22);
+}
+
+.emprestimo-modal {
+  width: min(520px, 100%);
+}
+
+.emprestimo-modal-acoes {
+  justify-content: flex-end;
+}
+
+.emprestimo-erro {
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+/* abaixo de 1100px as colunas não cabem ao lado do menu */
+@media (max-width: 1100px) {
+  .emprestimos-titulos {
+    display: none;
+  }
+
+  .emprestimo-item {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1rem;
+  }
+
+  .emprestimo-item h3,
+  .btn.emprestimo-devolver {
+    grid-column: 1 / -1;
+  }
+
+  .btn.emprestimo-devolver {
+    justify-self: start;
+  }
+
+  .emprestimo-rotulo {
+    display: inline;
+  }
+}
+
+@media (max-width: 480px) {
+  .emprestimos-header-acoes,
+  .emprestimos-header-acoes .btn {
+    width: 100%;
+  }
+
+  .btn.emprestimo-devolver {
+    justify-self: stretch;
+  }
+}

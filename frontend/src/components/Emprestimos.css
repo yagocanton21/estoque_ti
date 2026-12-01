@@ -1,64 +1,8 @@
 /* ==========================================================================
    Empréstimos de Equipamentos
    ========================================================================== */
-.loans-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.5rem;
-}
-
-.loans-section-header h2 {
-  margin-bottom: 0.2rem;
-}
-
-.loans-section-header span {
-  color: var(--text-muted);
-  font-size: 0.82rem;
-}
-
 .loans-search {
   width: min(420px, 100%);
-}
-
-.responsive-inline-form {
-  display: flex;
-  align-items: flex-end;
-  gap: 1rem;
-  margin-top: 1rem;
-}
-
-.responsive-field {
-  flex: 1 1 200px;
-  min-width: 0;
-}
-
-.responsive-field-quantity {
-  flex: 0 0 120px;
-}
-
-.responsive-field label {
-  display: block;
-  margin-bottom: 0.5rem;
-  color: var(--text-muted);
-}
-
-.responsive-field input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0.75rem;
-  border: 1px solid var(--glass-border);
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.2);
-  color: var(--text-main);
-  font: inherit;
-}
-
-.responsive-form-submit {
-  flex: 0 0 auto;
-  min-height: 44px;
-  padding: 0.75rem 2rem;
-  white-space: nowrap;
 }
 
 .responsive-list {
@@ -81,10 +25,6 @@
   padding: 1.1rem;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.03);
-}
-
-.loan-list-row {
-  border-left: 4px solid var(--accent-warning);
 }
 
 .returned-list-row {
@@ -118,7 +58,6 @@
 
 /* Responsividade */
 @media (max-width: 768px) {
-  .loans-section-header,
   .responsive-list-row {
     align-items: stretch;
     flex-direction: column;
@@ -126,22 +65,6 @@
 
   .responsive-row-action {
     width: 100%;
-  }
-
-  .responsive-inline-form {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .responsive-field,
-  .responsive-field-quantity {
-    flex: 1 1 auto;
-    width: 100%;
-  }
-
-  .responsive-form-submit {
-    width: 100%;
-    min-height: 48px;
   }
 }
 
