@@ -5,7 +5,8 @@
 #   0 5 * * * ~/projetos/estoque_ti/scripts/backup_diario.sh >> ~/projetos/estoque_ti/backups/backup_diario.log 2>&1
 #
 # Precisa de:
-#   - smbclient instalado (sudo apt install smbclient)
+#   - Docker (o smbclient roda na imagem local estoque-smbclient, criada na primeira vez;
+#     assim nada é instalado na VM com sudo)
 #   - arquivo de credenciais do compartilhamento, só leitura do dono (chmod 600):
 #       ~/.credenciais-backup-estoque
 #     com as linhas:
@@ -44,6 +45,21 @@ if [ ! -r "$SMB_CREDENCIAIS" ]; then
   exit 1
 fi
 
+if [ -z "$(docker images -q estoque-smbclient)" ]; then
+  docker build -q -t estoque-smbclient - > /dev/null <<'DOCKERFILE'
+FROM debian:stable-slim
+RUN apt-get update && apt-get install -y --no-install-recommends smbclient && rm -rf /var/lib/apt/lists/*
+DOCKERFILE
+fi
+
+# smbclient no container: backups em /backups (só leitura), credenciais em /cred
+smb() {
+  docker run --rm \
+    -v "$PROJETO/backups:/backups:ro" \
+    -v "$SMB_CREDENCIAIS:/cred:ro" \
+    estoque-smbclient smbclient "$SMB_COMPARTILHAMENTO" -A /cred -c "$1" < /dev/null
+}
+
 pasta_atual=""
 comandos=""
 IFS='/' read -ra partes <<< "$SMB_PASTA"
@@ -52,15 +68,13 @@ for parte in "${partes[@]}"; do
   # mkdir de uma pasta que já existe só avisa; o smbclient segue
   comandos+="mkdir \"$pasta_atual\"; "
 done
-comandos+="cd \"$SMB_PASTA\"; lcd \"$PROJETO/backups\"; put \"$nome\""
+comandos+="cd \"$SMB_PASTA\"; lcd /backups; put \"$nome\""
 
-smbclient "$SMB_COMPARTILHAMENTO" -A "$SMB_CREDENCIAIS" -c "$comandos" 2>&1 \
-  | grep -v "NT_STATUS_OBJECT_NAME_COLLISION" || true
+smb "$comandos" 2>&1 | grep -v "NT_STATUS_OBJECT_NAME_COLLISION" || true
 
 # confere se o arquivo chegou com o mesmo tamanho
 tamanho_local=$(stat -c %s "$arquivo")
-tamanho_remoto=$(smbclient "$SMB_COMPARTILHAMENTO" -A "$SMB_CREDENCIAIS" \
-  -c "cd \"$SMB_PASTA\"; ls \"$nome\"" 2>/dev/null | awk -v n="$nome" '$1 == n {print $3}')
+tamanho_remoto=$(smb "cd \"$SMB_PASTA\"; ls \"$nome\"" 2>/dev/null | awk -v n="$nome" '$1 == n {print $3}')
 if [ "$tamanho_remoto" != "$tamanho_local" ]; then
   echo "ERRO: cópia no servidor com tamanho '${tamanho_remoto:-ausente}', esperado $tamanho_local"
   exit 1

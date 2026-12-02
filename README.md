@@ -59,7 +59,7 @@ O cron do usuário `estoque` roda `scripts/backup_diario.sh` todo dia às 02:00 
 2. copia o arquivo para `\\192.168.10.9\Documentos\Ti\Yago Canton\Backup Estoque TI` e confere o tamanho;
 3. apaga da VM os diários com mais de 30 dias. No servidor de documentos ficam todos.
 
-O log fica em `backups/backup_diario.log`. A cópia precisa do `smbclient` e de `~/.credenciais-backup-estoque` (`chmod 600`), descritos no começo do script.
+O log fica em `backups/backup_diario.log`. A cópia usa o `smbclient` numa imagem Docker local (`estoque-smbclient`, criada na primeira vez) e as credenciais de `~/.credenciais-backup-estoque` (`chmod 600`), descritas no começo do script.
 
 ## Situação da rede
 
