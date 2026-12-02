@@ -26,6 +26,14 @@ import './Licencas.css';
 type Formulario = { assinatura: Assinatura | null } | null;
 
 const MEMBROS_VISIVEIS = 3;
+const OPCOES_POR_PAGINA = [5, 10, 20, 50];
+const POR_PAGINA_PADRAO = 10;
+const CHAVE_POR_PAGINA = 'licencas.porPagina';
+
+function lerPorPagina(): number {
+  const salvo = Number(localStorage.getItem(CHAVE_POR_PAGINA));
+  return OPCOES_POR_PAGINA.includes(salvo) ? salvo : POR_PAGINA_PADRAO;
+}
 
 export function Licencas() {
   const [assinaturas, setAssinaturas] = useState<Assinatura[]>([]);
@@ -41,10 +49,33 @@ export function Licencas() {
   const [salvando, setSalvando] = useState(false);
   const [erroFormulario, setErroFormulario] = useState<string | null>(null);
   const [versao, setVersao] = useState(0);
+  const [pagina, setPagina] = useState(1);
+  const [porPagina, setPorPagina] = useState(lerPorPagina);
   const emEnvioRef = useRef(false);
   const botaoNovoRef = useRef<HTMLButtonElement>(null);
+  const listaRef = useRef<HTMLDivElement>(null);
 
   const filtrando = Boolean(busca.trim() || ferramenta || status || formaPagamento);
+
+  // paginação só na tela: a API devolve a lista inteira
+  const totalPaginas = Math.max(1, Math.ceil(assinaturas.length / porPagina));
+  const paginaAtual = Math.min(pagina, totalPaginas);
+  const assinaturasDaPagina = assinaturas.slice((paginaAtual - 1) * porPagina, paginaAtual * porPagina);
+
+  const mudarPorPagina = (quantidade: number) => {
+    setPorPagina(quantidade);
+    setPagina(1);
+    localStorage.setItem(CHAVE_POR_PAGINA, String(quantidade));
+  };
+
+  const irParaPagina = (nova: number) => {
+    setPagina(nova);
+    // volta para o topo da lista se ela já saiu da tela
+    const lista = listaRef.current;
+    if (lista && lista.getBoundingClientRect().top < 0) {
+      lista.scrollIntoView({ block: 'start' });
+    }
+  };
 
   // lista e totais recarregam juntos; a busca espera 300 ms
   useEffect(() => {
@@ -129,6 +160,7 @@ export function Licencas() {
   };
 
   const limparFiltros = () => {
+    setPagina(1);
     setBusca('');
     setFerramenta('');
     setStatus('');
@@ -183,7 +215,7 @@ export function Licencas() {
           type="search"
           className="licencas-busca"
           value={busca}
-          onChange={(e) => { setBusca(e.target.value); setCarregando(true); }}
+          onChange={(e) => { setBusca(e.target.value); setPagina(1); setCarregando(true); }}
           placeholder="Buscar por nome, plano, conta ou pessoa..."
           aria-label="Buscar licenças"
         />
@@ -194,7 +226,7 @@ export function Licencas() {
         ] as [string, string, (v: string) => void, Record<string, string>, string][]).map(([rotulo, valor, setValor, opcoes, todos]) => (
           <label key={rotulo} className="filter-panel-field licencas-filtro">
             <span>{rotulo}</span>
-            <select value={valor} onChange={(e) => { setValor(e.target.value); setCarregando(true); }}>
+            <select value={valor} onChange={(e) => { setValor(e.target.value); setPagina(1); setCarregando(true); }}>
               <option value="">{todos}</option>
               {Object.entries(opcoes).map(([chave, texto]) => (
                 <option key={chave} value={chave}>{texto}</option>
@@ -209,7 +241,7 @@ export function Licencas() {
         )}
       </div>
 
-      <div className={`licencas-lista${carregando ? ' atualizando' : ''}`} aria-busy={carregando}>
+      <div ref={listaRef} className={`licencas-lista${carregando ? ' atualizando' : ''}`} aria-busy={carregando}>
         {carregando && assinaturas.length === 0 && !resumo ? (
           <p className="licencas-vazio">Carregando licenças...</p>
         ) : assinaturas.length === 0 ? (
@@ -226,7 +258,7 @@ export function Licencas() {
             )}
           </div>
         ) : (
-          assinaturas.map((assinatura) => {
+          assinaturasDaPagina.map((assinatura) => {
             const renovacao = situacaoRenovacao(assinatura);
             const visiveis = assinatura.membros.slice(0, MEMBROS_VISIVEIS);
             const restantes = assinatura.membros.length - visiveis.length;
@@ -283,6 +315,43 @@ export function Licencas() {
           })
         )}
       </div>
+
+      {assinaturas.length > OPCOES_POR_PAGINA[0] && (
+        <div className="licencas-paginacao">
+          <label className="licencas-por-pagina">
+            <span>Por página:</span>
+            <select value={porPagina} onChange={(e) => mudarPorPagina(Number(e.target.value))}>
+              {OPCOES_POR_PAGINA.map((opcao) => (
+                <option key={opcao} value={opcao}>{opcao}</option>
+              ))}
+            </select>
+          </label>
+
+          {totalPaginas > 1 && (
+            <nav className="licencas-paginas" aria-label="Páginas de licenças">
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={paginaAtual <= 1}
+                onClick={() => irParaPagina(paginaAtual - 1)}
+              >
+                ← Anterior
+              </button>
+              <span>
+                Página {paginaAtual} de {totalPaginas}
+              </span>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                disabled={paginaAtual >= totalPaginas}
+                onClick={() => irParaPagina(paginaAtual + 1)}
+              >
+                Próxima →
+              </button>
+            </nav>
+          )}
+        </div>
+      )}
 
       {formulario && (
         <ModalLicenca
