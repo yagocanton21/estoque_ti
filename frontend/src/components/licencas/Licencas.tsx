@@ -12,8 +12,8 @@ import {
   STATUS,
   TIPOS,
   descreverPagamento,
+  descreverCobranca,
   descreverPrazo,
-  formatarDataSimples,
   mensagemDeErro,
   situacaoRenovacao,
   type Assinatura,
@@ -273,10 +273,10 @@ export function Licencas({ onAtualizado }: LicencasProps) {
 
                 <span className={`licenca-card-renovacao licenca-renovacao-${renovacao}`}>
                   <span className="licenca-rotulo">Renova</span>
-                  {assinatura.proxima_renovacao ? (
+                  {assinatura.proxima_cobranca ? (
                     <>
-                      {formatarDataSimples(assinatura.proxima_renovacao)}
-                      <small>{descreverPrazo(assinatura.proxima_renovacao)}</small>
+                      {descreverCobranca(assinatura)}
+                      <small>{descreverPrazo(assinatura.proxima_cobranca)}</small>
                     </>
                   ) : (
                     <small>sem data</small>

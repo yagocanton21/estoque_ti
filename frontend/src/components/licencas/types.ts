@@ -26,7 +26,10 @@ export interface DadosAssinatura {
   cartao_final: string | null;
   forma_pagamento_outra: string | null;
   responsavel_pagamento: string | null;
+  /** Só anual. */
   proxima_renovacao: string | null;
+  /** Só mensal: dia do mês da cobrança. */
+  dia_cobranca: number | null;
   status: StatusAssinatura;
   observacao: string | null;
 }
@@ -37,6 +40,8 @@ export interface Assinatura extends DadosAssinatura {
   atualizado_em: string;
   custo_mensal: number;
   custo_por_pessoa: number | null;
+  /** Calculada pela API: a data anual ou o próximo dia de cobrança do mensal. */
+  proxima_cobranca: string | null;
   membros: Membro[];
 }
 
@@ -130,13 +135,19 @@ export function diasAte(valor: string, hoje = new Date()): number {
 
 export type SituacaoRenovacao = 'vencida' | 'proxima' | 'normal';
 
-export function situacaoRenovacao(assinatura: Pick<DadosAssinatura, 'proxima_renovacao' | 'status'>): SituacaoRenovacao {
-  if (!assinatura.proxima_renovacao || assinatura.status === 'cancelada' || assinatura.status === 'suspensa') {
+export function situacaoRenovacao(assinatura: Pick<Assinatura, 'proxima_cobranca' | 'status'>): SituacaoRenovacao {
+  if (!assinatura.proxima_cobranca || assinatura.status === 'cancelada' || assinatura.status === 'suspensa') {
     return 'normal';
   }
-  const dias = diasAte(assinatura.proxima_renovacao);
+  const dias = diasAte(assinatura.proxima_cobranca);
   if (dias < 0) return 'vencida';
   return dias <= DIAS_AVISO_RENOVACAO ? 'proxima' : 'normal';
+}
+
+/** "Todo dia 10" no mensal, "10/12/2027" no anual. */
+export function descreverCobranca(assinatura: Pick<Assinatura, 'ciclo' | 'dia_cobranca' | 'proxima_renovacao'>): string | null {
+  if (assinatura.ciclo === 'mensal') return assinatura.dia_cobranca ? `Todo dia ${assinatura.dia_cobranca}` : null;
+  return assinatura.proxima_renovacao ? formatarDataSimples(assinatura.proxima_renovacao) : null;
 }
 
 export function descreverPrazo(valor: string): string {
@@ -160,10 +171,10 @@ export function mensagemDeErro(error: any, padrao: string): string {
 export function dadosDaAssinatura(assinatura: Assinatura): DadosAssinatura {
   const {
     ferramenta, nome, plano, tipo, conta_titular, vagas, valor, ciclo, forma_pagamento,
-    cartao_final, forma_pagamento_outra, responsavel_pagamento, proxima_renovacao, status, observacao,
+    cartao_final, forma_pagamento_outra, responsavel_pagamento, proxima_renovacao, dia_cobranca, status, observacao,
   } = assinatura;
   return {
     ferramenta, nome, plano, tipo, conta_titular, vagas, valor, ciclo, forma_pagamento,
-    cartao_final, forma_pagamento_outra, responsavel_pagamento, proxima_renovacao, status, observacao,
+    cartao_final, forma_pagamento_outra, responsavel_pagamento, proxima_renovacao, dia_cobranca, status, observacao,
   };
 }

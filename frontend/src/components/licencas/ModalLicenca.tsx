@@ -52,6 +52,7 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
   const [formaOutra, setFormaOutra] = useState(assinatura?.forma_pagamento_outra ?? '');
   const [responsavel, setResponsavel] = useState(assinatura?.responsavel_pagamento ?? '');
   const [renovacao, setRenovacao] = useState(assinatura?.proxima_renovacao ?? '');
+  const [diaCobranca, setDiaCobranca] = useState(assinatura?.dia_cobranca ? String(assinatura.dia_cobranca) : '');
   const [status, setStatus] = useState<StatusAssinatura>(assinatura?.status ?? 'ativa');
   const [observacao, setObservacao] = useState(assinatura?.observacao ?? '');
   const [membros, setMembros] = useState<NovoMembro[]>([]);
@@ -120,7 +121,8 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
         cartao_final: comCartao && cartaoFinal.trim() ? cartaoFinal.trim() : null,
         forma_pagamento_outra: formaPagamento === 'outro' ? formaOutra.trim() || null : null,
         responsavel_pagamento: responsavel.trim() || null,
-        proxima_renovacao: renovacao || null,
+        proxima_renovacao: ciclo === 'anual' ? renovacao || null : null,
+        dia_cobranca: ciclo === 'mensal' && diaCobranca ? Number(diaCobranca) : null,
         status,
         observacao: observacao.trim() || null,
       },
@@ -292,15 +294,30 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
                   autoComplete="off"
                 />
               </label>
-              <label className="form-field" htmlFor="licenca-renovacao">
-                <span>Próxima renovação (opcional)</span>
-                <input
-                  id="licenca-renovacao"
-                  type="date"
-                  value={renovacao}
-                  onChange={(e) => setRenovacao(e.target.value)}
-                />
-              </label>
+              {ciclo === 'mensal' ? (
+                <label className="form-field" htmlFor="licenca-dia">
+                  <span>Dia da cobrança (opcional)</span>
+                  <input
+                    id="licenca-dia"
+                    type="number"
+                    min={1}
+                    max={31}
+                    value={diaCobranca}
+                    onChange={(e) => setDiaCobranca(e.target.value)}
+                    placeholder="Ex: 10"
+                  />
+                </label>
+              ) : (
+                <label className="form-field" htmlFor="licenca-renovacao">
+                  <span>Próxima renovação (opcional)</span>
+                  <input
+                    id="licenca-renovacao"
+                    type="date"
+                    value={renovacao}
+                    onChange={(e) => setRenovacao(e.target.value)}
+                  />
+                </label>
+              )}
             </div>
             <label className="form-field" htmlFor="licenca-status">
               <span>Situação</span>
