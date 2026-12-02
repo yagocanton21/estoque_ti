@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from database import get_db
-from models.licenca import LicencaAssinatura, LicencaMembro
+from models.licenca import LicencaAssinatura, LicencaMembro, hoje_no_brasil
 from schemas.licenca import (
     AssinaturaCreate,
     AssinaturaDetalheResponse,
@@ -24,18 +24,12 @@ from schemas.licenca import (
 
 router = APIRouter(prefix="/licencas", tags=["Licenças"])
 
-# o Brasil não tem horário de verão desde 2019
-FUSO_BRASIL = timezone(timedelta(hours=-3))
 DIAS_AVISO_RENOVACAO = 7
 STATUS_FORA_DOS_TOTAIS = ("cancelada", "suspensa")
 
 
 def _agora_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
-
-
-def _hoje():
-    return datetime.now(FUSO_BRASIL).date()
 
 
 def _buscar_assinatura(db: Session, assinatura_id: int) -> LicencaAssinatura:
@@ -136,7 +130,7 @@ def resumo_licencas(db: Session = Depends(get_db)):
         .filter(LicencaAssinatura.status.notin_(STATUS_FORA_DOS_TOTAIS))
         .all()
     )
-    limite_renovacao = _hoje() + timedelta(days=DIAS_AVISO_RENOVACAO)
+    limite_renovacao = hoje_no_brasil() + timedelta(days=DIAS_AVISO_RENOVACAO)
 
     pessoas: set[str] = set()
     individuais = 0
@@ -154,7 +148,7 @@ def resumo_licencas(db: Session = Depends(get_db)):
             ativos = assinatura.membros_ativos
             vagas_livres += max(assinatura.vagas - len(ativos), 0)
             pessoas.update(membro.pessoa.casefold() for membro in ativos)
-        if assinatura.proxima_renovacao and assinatura.proxima_renovacao <= limite_renovacao:
+        if assinatura.proxima_cobranca and assinatura.proxima_cobranca <= limite_renovacao:
             renovacoes += 1
         grupo = por_ferramenta.setdefault(
             assinatura.ferramenta,

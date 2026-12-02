@@ -47,7 +47,8 @@ Uma pessoa pode ser membro de várias assinaturas. O vínculo é pelo nome digit
 | `cartao_final` | String(4) | não | Só dígitos, exatamente 4. Aceito só com forma de pagamento de cartão |
 | `forma_pagamento_outra` | String(100) | só com `outro` | Texto livre obrigatório quando a forma é `outro` (ex: cartão do dono). Limpo nas outras formas |
 | `responsavel_pagamento` | String(150) | não | Quem paga ou aprova o gasto |
-| `proxima_renovacao` | Date | não | Data da próxima cobrança |
+| `proxima_renovacao` | Date | não | Só anual: data completa da renovação |
+| `dia_cobranca` | Integer 1-31 | não | Só mensal: dia do mês da cobrança. A API calcula a próxima data (`proxima_cobranca`); dia 31 vira o último dia nos meses curtos |
 | `status` | String(20), enum | sim | `ativa`, `teste`, `suspensa`, `cancelada`. Padrão `ativa` |
 | `observacao` | String(1000) | não | |
 | `criado_em` | DateTime UTC | sim | |

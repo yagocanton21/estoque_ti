@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+import calendar
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import (
     Boolean, CheckConstraint, Column, Date, DateTime, ForeignKey, Index, Integer, Numeric, String, func, text,
@@ -16,6 +17,25 @@ STATUS = ("ativa", "teste", "suspensa", "cancelada")
 
 def _lista_sql(valores: tuple[str, ...]) -> str:
     return ", ".join(f"'{valor}'" for valor in valores)
+
+
+# o Brasil não tem horário de verão desde 2019
+FUSO_BRASIL = timezone(timedelta(hours=-3))
+
+
+def hoje_no_brasil() -> date:
+    return datetime.now(FUSO_BRASIL).date()
+
+
+def proxima_data_do_dia(dia: int, hoje: date) -> date:
+    """Próxima data (hoje incluso) com esse dia do mês. Dia 31 vira o último dia nos meses mais curtos."""
+    ano, mes = hoje.year, hoje.month
+    for _ in range(2):
+        candidata = date(ano, mes, min(dia, calendar.monthrange(ano, mes)[1]))
+        if candidata >= hoje:
+            return candidata
+        ano, mes = (ano + 1, 1) if mes == 12 else (ano, mes + 1)
+    return candidata
 
 
 def _agora_utc() -> datetime:
@@ -53,7 +73,9 @@ class LicencaAssinatura(Base):
     # texto livre quando forma_pagamento = 'outro' (ex: cartão do dono, Pix do fulano)
     forma_pagamento_outra = Column(String(100), nullable=True)
     responsavel_pagamento = Column(String(150), nullable=True)
+    # anual: data completa da renovação; mensal: só o dia da cobrança
     proxima_renovacao = Column(Date, nullable=True)
+    dia_cobranca = Column(Integer, nullable=True)
     status = Column(String(20), nullable=False, default="ativa")
     observacao = Column(String(1000), nullable=True)
     criado_em = Column(DateTime, nullable=False, default=_agora_utc)
@@ -73,6 +95,12 @@ class LicencaAssinatura(Base):
     @property
     def membros_removidos(self) -> list["LicencaMembro"]:
         return [membro for membro in self.membros if not membro.ativo]
+
+    @property
+    def proxima_cobranca(self) -> date | None:
+        if self.ciclo == "mensal":
+            return proxima_data_do_dia(self.dia_cobranca, hoje_no_brasil()) if self.dia_cobranca else None
+        return self.proxima_renovacao
 
     @property
     def custo_mensal(self) -> float:

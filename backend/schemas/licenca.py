@@ -71,7 +71,8 @@ class AssinaturaBase(BaseModel):
     cartao_final: Optional[str] = Field(default=None, max_length=4)
     forma_pagamento_outra: Optional[str] = Field(default=None, max_length=100)
     responsavel_pagamento: Optional[str] = Field(default=None, max_length=150)
-    proxima_renovacao: Optional[date] = None
+    proxima_renovacao: Optional[date] = Field(default=None, description="Data da renovação (só anual)")
+    dia_cobranca: Optional[int] = Field(default=None, ge=1, le=31, description="Dia do mês da cobrança (só mensal)")
     status: Status = "ativa"
     observacao: Optional[str] = Field(default=None, max_length=1000)
 
@@ -99,6 +100,11 @@ class AssinaturaBase(BaseModel):
     def validar_regras(self):
         if self.tipo == "individual" and self.vagas != 1:
             raise ValueError("Assinatura individual tem exatamente 1 vaga.")
+        # mensal guarda só o dia; anual guarda a data completa
+        if self.ciclo == "mensal":
+            self.proxima_renovacao = None
+        else:
+            self.dia_cobranca = None
         if self.forma_pagamento == "outro":
             if not self.forma_pagamento_outra:
                 raise ValueError("Descreva a forma de pagamento.")
@@ -137,6 +143,7 @@ class AssinaturaResponse(AssinaturaBase):
     atualizado_em: datetime
     custo_mensal: float
     custo_por_pessoa: Optional[float] = None
+    proxima_cobranca: Optional[date] = None
     membros: list[MembroResponse] = Field(validation_alias="membros_ativos")
 
     model_config = {"from_attributes": True, "populate_by_name": True}

@@ -3,6 +3,8 @@ from datetime import date, datetime, timedelta, timezone
 
 from fastapi.testclient import TestClient
 
+from models.licenca import proxima_data_do_dia
+
 from main import app
 from services.auth import criar_token_acesso
 
@@ -163,7 +165,7 @@ def test_lista_esconde_canceladas_e_filtra(client):
 def test_resumo(client):
     hoje = datetime.now(timezone(timedelta(hours=-3))).date()
     _criar(client, valor=600, vagas=3, membros=[{"pessoa": "Ana"}, {"pessoa": "Bruno"}],
-           proxima_renovacao=(hoje + timedelta(days=3)).isoformat())
+           dia_cobranca=(hoje + timedelta(days=3)).day)
     _criar(client, ferramenta="chatgpt", valor=1200, ciclo="anual", tipo="familia", vagas=2,
            membros=[{"pessoa": "ana"}], proxima_renovacao=(hoje - timedelta(days=1)).isoformat())
     _criar(client, ferramenta="gemini", valor=100, tipo="individual", vagas=1, status="teste",
@@ -228,3 +230,26 @@ def test_descricao_outra_some_ao_trocar_a_forma(client):
     resposta = client.put(f"/licencas/{criada['id']}", json=_assinatura(forma_pagamento="pix", cartao_final=None, forma_pagamento_outra="Pix do Nelson"))
     assert resposta.status_code == 200
     assert resposta.json()["forma_pagamento_outra"] is None
+
+
+def test_proxima_data_do_dia():
+    assert proxima_data_do_dia(10, date(2026, 12, 2)) == date(2026, 12, 10)
+    assert proxima_data_do_dia(2, date(2026, 12, 2)) == date(2026, 12, 2)
+    assert proxima_data_do_dia(1, date(2026, 12, 2)) == date(2027, 1, 1)
+    assert proxima_data_do_dia(31, date(2027, 2, 10)) == date(2027, 2, 28)
+    assert proxima_data_do_dia(31, date(2028, 2, 10)) == date(2028, 2, 29)
+    assert proxima_data_do_dia(30, date(2027, 1, 31)) == date(2027, 2, 28)
+
+
+def test_mensal_guarda_so_o_dia_e_anual_a_data(client):
+    mensal = _criar(client, ciclo="mensal", dia_cobranca=15, proxima_renovacao="2027-03-01")
+    assert mensal["dia_cobranca"] == 15
+    assert mensal["proxima_renovacao"] is None
+    assert mensal["proxima_cobranca"][8:10] == "15"
+
+    anual = _criar(client, ciclo="anual", dia_cobranca=15, proxima_renovacao="2027-03-01")
+    assert anual["dia_cobranca"] is None
+    assert anual["proxima_cobranca"] == "2027-03-01"
+
+    assert client.post("/licencas/", json=_assinatura(dia_cobranca=32)).status_code == 422
+    assert client.post("/licencas/", json=_assinatura(dia_cobranca=0)).status_code == 422

@@ -8,8 +8,8 @@ import {
   TIPOS,
   dadosDaAssinatura,
   descreverPagamento,
+  descreverCobranca,
   descreverPrazo,
-  formatarDataSimples,
   mensagemDeErro,
   situacaoRenovacao,
   type Assinatura,
@@ -188,8 +188,8 @@ export function ModalDetalheLicenca({
               <div>
                 <dt>Próxima renovação</dt>
                 <dd className={`licenca-renovacao-${renovacao}`}>
-                  {formatarDataSimples(assinatura.proxima_renovacao)}
-                  {assinatura.proxima_renovacao && <small>{descreverPrazo(assinatura.proxima_renovacao)}</small>}
+                  {descreverCobranca(assinatura) ?? '-'}
+                  {assinatura.proxima_cobranca && <small>{descreverPrazo(assinatura.proxima_cobranca)}</small>}
                 </dd>
               </div>
               <div>
