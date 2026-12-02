@@ -23,16 +23,11 @@ import {
 } from './types';
 import './Licencas.css';
 
-interface LicencasProps {
-  /** Avisa o App para atualizar o contador de renovações do menu. */
-  onAtualizado: () => void;
-}
-
 type Formulario = { assinatura: Assinatura | null } | null;
 
 const MEMBROS_VISIVEIS = 3;
 
-export function Licencas({ onAtualizado }: LicencasProps) {
+export function Licencas() {
   const [assinaturas, setAssinaturas] = useState<Assinatura[]>([]);
   const [resumo, setResumo] = useState<ResumoLicencas | null>(null);
   const [carregando, setCarregando] = useState(true);
@@ -88,8 +83,7 @@ export function Licencas({ onAtualizado }: LicencasProps) {
   const recarregar = useCallback(() => {
     setCarregando(true);
     setVersao((v) => v + 1);
-    onAtualizado();
-  }, [onAtualizado]);
+  }, []);
 
   const sugestoesPessoas = useMemo(() => {
     const nomes = new Map<string, string>();

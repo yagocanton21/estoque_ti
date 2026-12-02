@@ -159,11 +159,7 @@ O campo de nome de pessoa sugere nomes já usados em outras assinaturas (autocom
 
 Mostra os dados, os membros ativos, o histórico de membros removidos e o custo por pessoa. Ações: editar, cancelar assinatura, adicionar e remover membro.
 
-### 6.6 Aviso no menu
-
-Badge no item **Licenças** com o número de renovações vencidas ou nos próximos 7 dias, como o badge de problemas de backup.
-
-### 6.7 Estados
+### 6.6 Estados
 
 - Lista vazia: "Nenhuma licença cadastrada" com botão de cadastro.
 - Telas estreitas: KPIs em 2 colunas, cards em 1 coluna, como em `responsive.css`.
@@ -190,7 +186,7 @@ Frontend: teste manual com dados de pior caso e em tela estreita.
 ## 9. Decisões
 
 1. Valor sempre em reais, num campo só. Sem moeda nem cotação de dólar.
-2. Sem alerta por e-mail. O aviso de renovação fica só no badge do menu.
+2. Sem alerta por e-mail nem badge no menu. A renovação próxima aparece só na cor da data, na lista.
 3. Membros digitados à mão. Sem integração com o AD.
 4. Todo usuário com acesso ao sistema vê e edita as licenças, inclusive os valores.
 5. Histórico de mudanças de valor e de plano fica para depois.

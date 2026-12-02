@@ -60,11 +60,9 @@ interface MenuLateralProps {
   abaAtiva: string;
   onNavegar: (aba: AbaDoMenu) => void;
   problemasBackup: number;
-  /** Licenças vencidas ou que renovam nos próximos 7 dias. */
-  renovacoesLicencas: number;
 }
 
-export function MenuLateral({ abaAtiva, onNavegar, problemasBackup, renovacoesLicencas }: MenuLateralProps) {
+export function MenuLateral({ abaAtiva, onNavegar, problemasBackup }: MenuLateralProps) {
   // as telas de histórico (historico_*) destacam o item "Históricos"
   const selecionada = abaAtiva.startsWith('historico') ? 'historicos' : abaAtiva;
 
@@ -85,11 +83,6 @@ export function MenuLateral({ abaAtiva, onNavegar, problemasBackup, renovacoesLi
           {aba === 'backups' && problemasBackup > 0 && (
             <span className="nav-problem-count" title="Backups com problema">
               {problemasBackup}
-            </span>
-          )}
-          {aba === 'licencas' && renovacoesLicencas > 0 && (
-            <span className="nav-problem-count" title="Licenças vencidas ou que renovam nos próximos 7 dias">
-              {renovacoesLicencas}
             </span>
           )}
         </button>
