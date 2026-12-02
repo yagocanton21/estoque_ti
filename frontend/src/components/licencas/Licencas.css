@@ -1,0 +1,439 @@
+/* ==========================================================================
+   Licenças de ferramentas de IA: totais, filtros e um cartão por assinatura
+   ========================================================================== */
+.licencas-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin: 2rem 0 1.25rem;
+}
+
+.licencas-header h1 {
+  margin-bottom: 0.35rem;
+}
+
+.licencas-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.licencas-totais {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+/* valores grandes quebram a linha em vez de invadir o cartão ao lado */
+.licencas-totais .kpi-number {
+  overflow-wrap: anywhere;
+}
+
+.licencas-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.licencas-busca {
+  flex: 2 1 260px;
+  min-height: 40px;
+  padding: 0 0.9rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--raio-controle);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.licencas-filtro {
+  flex: 1 1 160px;
+  min-width: 150px;
+}
+
+.licencas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-bottom: 2rem;
+  transition: opacity 160ms ease;
+}
+
+.licencas-lista.atualizando {
+  opacity: 0.55;
+}
+
+.licencas-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 2.5rem 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- cartão */
+.licenca-card {
+  --cor-ferramenta: #94a3b8;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.4fr) minmax(0, 1.2fr) 130px 100px;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.8rem 1.1rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-left: 3px solid var(--cor-ferramenta);
+  border-radius: var(--raio-painel);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 160ms var(--ease-out), background-color 160ms ease;
+}
+
+.licenca-card:active {
+  transform: scale(0.99);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .licenca-card:hover {
+    background: var(--bg-card-hover);
+  }
+}
+
+.licenca-claude { --cor-ferramenta: #d97757; }
+.licenca-chatgpt { --cor-ferramenta: #10a37f; }
+.licenca-gemini { --cor-ferramenta: #4c8df6; }
+.licenca-copilot { --cor-ferramenta: #a78bfa; }
+.licenca-cursor { --cor-ferramenta: #e5e7eb; }
+
+.licenca-card-cancelada,
+.licenca-card-suspensa {
+  opacity: 0.6;
+}
+
+.licenca-card > span {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.licenca-card strong,
+.licenca-pessoas,
+.licenca-card small {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.licenca-card-nome strong {
+  font-size: 1rem;
+}
+
+.licenca-ferramenta {
+  color: var(--cor-ferramenta);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.licenca-ocupacao,
+.licenca-card small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.licenca-rotulo {
+  display: none;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.licenca-renovacao-proxima {
+  color: #fbbf24;
+}
+
+.licenca-renovacao-vencida {
+  color: #f87171;
+}
+
+.licenca-card .licenca-renovacao-proxima small,
+.licenca-card .licenca-renovacao-vencida small {
+  color: inherit;
+}
+
+/* ---------------------------------------------------------------- situação */
+.licenca-status {
+  justify-self: end;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.15);
+  color: #cbd5e1;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.licenca-card > .licenca-status {
+  display: inline-block;
+}
+
+.licenca-status-ativa {
+  background: rgba(16, 185, 129, 0.15);
+  color: #6ee7b7;
+}
+
+.licenca-status-teste {
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+}
+
+.licenca-status-suspensa {
+  background: rgba(245, 158, 11, 0.15);
+  color: #fcd34d;
+}
+
+.licenca-status-cancelada {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+}
+
+/* ---------------------------------------------------------------- janelas */
+.licenca-modal {
+  width: min(640px, 100%);
+}
+
+.licenca-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.licenca-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--raio-painel);
+}
+
+.licenca-grupo legend {
+  padding: 0 0.4rem;
+  font-weight: 600;
+}
+
+.licenca-grupo legend small,
+.licenca-membros h3 small {
+  margin-left: 0.4rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.licenca-membro-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 0.5rem;
+}
+
+.licenca-membro-linha input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--raio-controle);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.btn.licenca-remover-linha {
+  width: 42px;
+  padding: 0;
+  font-size: 1.2rem;
+}
+
+.btn.licenca-adicionar {
+  align-self: flex-start;
+}
+
+.licenca-erro {
+  color: #fca5a5;
+  font-size: 0.85rem;
+}
+
+.licenca-modal-acoes {
+  justify-content: flex-end;
+}
+
+.licenca-detalhe-titulo {
+  min-width: 0;
+}
+
+.licenca-detalhe-titulo h2 {
+  overflow-wrap: anywhere;
+}
+
+.licenca-dados {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.licenca-dados dt {
+  margin-bottom: 0.2rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.licenca-dados dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.licenca-dados dd small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.licenca-dados-largo {
+  grid-column: 1 / -1;
+}
+
+.licenca-observacao {
+  white-space: pre-line;
+}
+
+.licenca-membros {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.licenca-membros h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.licenca-membros ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  list-style: none;
+}
+
+.licenca-membros li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--raio-controle);
+  background: rgba(0, 0, 0, 0.15);
+}
+
+.licenca-membros li > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.licenca-membros li small {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.btn.licenca-remover-membro {
+  flex-shrink: 0;
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+.licenca-sem-membros {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.licenca-removidos summary {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.licenca-removidos ul {
+  margin-top: 0.5rem;
+}
+
+.licenca-removidos li {
+  opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------- telas menores */
+@media (max-width: 1100px) {
+  .licenca-card {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem 1rem;
+  }
+
+  .licenca-card-nome {
+    grid-column: 1 / -1;
+  }
+
+  .licenca-rotulo {
+    display: inline;
+  }
+
+  .licenca-card > .licenca-status {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 560px) {
+  .licencas-header .btn {
+    width: 100%;
+  }
+
+  .licenca-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .licenca-dados {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .licenca-membro-linha {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .licenca-membro-linha input:nth-of-type(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}

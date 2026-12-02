@@ -14,10 +14,12 @@ import { HistoricoAjustes } from './components/HistoricoAjustes';
 import { HistoricoMovimentacoes } from './components/HistoricoMovimentacoes';
 import { RelacaoIps } from './components/RelacaoIps';
 import { Backups } from './components/painel-backups/Backups';
+import { Licencas } from './components/licencas/Licencas';
 import { Login } from './components/Login';
 import { MenuLateral } from './components/MenuLateral';
 import { useAbaNaUrl } from './hooks/useAbaNaUrl';
 import type { ResumoBackups } from './components/painel-backups/types';
+import type { ResumoLicencas } from './components/licencas/types';
 import {
   configurarAuthInterceptor,
   obterToken,
@@ -40,6 +42,7 @@ const ABAS = [
   'historico_ajustes',
   'emprestimos',
   'historico_devolucoes',
+  'licencas',
   'relacao_ips',
   'backups',
 ] as const;
@@ -47,6 +50,7 @@ const ABAS = [
 type Tab = (typeof ABAS)[number];
 
 const INTERVALO_RESUMO_BACKUPS_MS = 60_000;
+const INTERVALO_RESUMO_LICENCAS_MS = 10 * 60_000;
 
 function App() {
   const [autenticado, setAutenticado] = useState<boolean>(() => !!obterToken());
@@ -58,6 +62,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [resumoBackups, setResumoBackups] = useState<ResumoBackups | null>(null);
   const [erroBackups, setErroBackups] = useState(false);
+  const [renovacoesLicencas, setRenovacoesLicencas] = useState(0);
 
   // Logout
   const handleLogout = useCallback(() => {
@@ -65,6 +70,7 @@ function App() {
     setAutenticado(false);
     setUsuarioLogado(null);
     setResumoBackups(null);
+    setRenovacoesLicencas(0);
   }, []);
 
   // Configura interceptor Axios uma única vez
@@ -116,6 +122,24 @@ function App() {
     const timer = setInterval(carregarResumoBackups, INTERVALO_RESUMO_BACKUPS_MS);
     return () => clearInterval(timer);
   }, [autenticado, carregarResumoBackups]);
+
+  // contador de renovações de licenças no menu
+  const carregarRenovacoesLicencas = useCallback(async () => {
+    if (!autenticado) return;
+    try {
+      const res = await axios.get<ResumoLicencas>('/api/licencas/resumo');
+      setRenovacoesLicencas(res.data.renovacoes_proximas);
+    } catch (error) {
+      console.error('Erro ao consultar o resumo das licenças:', error);
+    }
+  }, [autenticado]);
+
+  useEffect(() => {
+    if (!autenticado) return;
+    carregarRenovacoesLicencas();
+    const timer = setInterval(carregarRenovacoesLicencas, INTERVALO_RESUMO_LICENCAS_MS);
+    return () => clearInterval(timer);
+  }, [autenticado, carregarRenovacoesLicencas]);
 
   useEffect(() => {
     const closeMenus = (event: KeyboardEvent) => {
@@ -177,6 +201,8 @@ function App() {
         return <HistoricoDevolucoes onNavigate={(t) => setActiveTab(t as Tab)} />;
       case 'compras':
         return <ListaCompras onNavigate={(t) => setActiveTab(t as Tab)} />;
+      case 'licencas':
+        return <Licencas onAtualizado={carregarRenovacoesLicencas} />;
       case 'relacao_ips':
         return <RelacaoIps />;
       case 'backups':
@@ -339,6 +365,7 @@ function App() {
           abaAtiva={activeTab}
           onNavegar={(aba) => navigateTo(aba)}
           problemasBackup={resumoBackups?.problemas ?? 0}
+          renovacoesLicencas={renovacoesLicencas}
         />
       </aside>
 
