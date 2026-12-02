@@ -28,6 +28,11 @@ const ITENS = [
     icone: <path d="M4 8h13l-4-4M20 16H7l4 4" />,
   },
   {
+    aba: 'licencas',
+    rotulo: 'Licenças',
+    icone: <path d="M15 7a2 2 0 1 1 4 0 2 2 0 0 1-4 0zM21 2l-6.4 6.4A6 6 0 1 0 17 13l1-1v-2h2v-2h2V2z" />,
+  },
+  {
     aba: 'compras',
     rotulo: 'Lista de Compras',
     icone: <path d="M2 3h3l2.5 12h11L21 7H6M9 20h.01M17 20h.01" />,
@@ -55,9 +60,11 @@ interface MenuLateralProps {
   abaAtiva: string;
   onNavegar: (aba: AbaDoMenu) => void;
   problemasBackup: number;
+  /** Licenças vencidas ou que renovam nos próximos 7 dias. */
+  renovacoesLicencas: number;
 }
 
-export function MenuLateral({ abaAtiva, onNavegar, problemasBackup }: MenuLateralProps) {
+export function MenuLateral({ abaAtiva, onNavegar, problemasBackup, renovacoesLicencas }: MenuLateralProps) {
   // as telas de histórico (historico_*) destacam o item "Históricos"
   const selecionada = abaAtiva.startsWith('historico') ? 'historicos' : abaAtiva;
 
@@ -78,6 +85,11 @@ export function MenuLateral({ abaAtiva, onNavegar, problemasBackup }: MenuLatera
           {aba === 'backups' && problemasBackup > 0 && (
             <span className="nav-problem-count" title="Backups com problema">
               {problemasBackup}
+            </span>
+          )}
+          {aba === 'licencas' && renovacoesLicencas > 0 && (
+            <span className="nav-problem-count" title="Licenças vencidas ou que renovam nos próximos 7 dias">
+              {renovacoesLicencas}
             </span>
           )}
         </button>
