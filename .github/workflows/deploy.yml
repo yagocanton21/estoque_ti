@@ -15,6 +15,14 @@ jobs:
     timeout-minutes: 20
 
     steps:
+      - name: Guardar Versao Atual
+        run: |
+          cd ~/projetos/estoque_ti
+          echo "COMMIT_ANTERIOR=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          # versão do banco antes do deploy: se uma migração rodar e o deploy falhar, o banco volta junto
+          echo "MIGRACAO_ANTERIOR=$(docker compose exec -T api alembic current < /dev/null 2>/dev/null | awk 'NF {v=$1} END {print v}')" >> "$GITHUB_ENV"
+          echo "BACKUP_DEPLOY=pre-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.db" >> "$GITHUB_ENV"
+
       - name: Atualizar Repositorio
         run: |
           cd ~/projetos/estoque_ti
@@ -35,7 +43,14 @@ jobs:
         run: |
           cd ~/projetos/estoque_ti
           docker compose exec -T api python /app/tools/backup_database.py \
-            --output "/backups/pre-deploy-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.db"
+            --output "/backups/${BACKUP_DEPLOY}"
+
+      - name: Guardar Imagens Atuais
+        run: |
+          # cópia das imagens em produção, para voltar sem precisar reconstruir
+          docker tag estoque_ti-api:latest estoque_ti-api:anterior
+          docker tag estoque_ti-frontend:latest estoque_ti-frontend:anterior
+          echo "IMAGENS_GUARDADAS=sim" >> "$GITHUB_ENV"
 
       - name: Reconstruir e Iniciar Containers
         run: |
@@ -44,6 +59,7 @@ jobs:
 
       - name: Verificar Aplicacao
         run: |
+          cd ~/projetos/estoque_ti
           for tentativa in {1..20}; do
             if curl --fail --silent http://127.0.0.1:8000/ >/dev/null \
               && curl --fail --silent http://127.0.0.1/ >/dev/null; then
@@ -51,5 +67,43 @@ jobs:
             fi
             sleep 2
           done
+          docker compose logs --tail 100 api frontend
+          exit 1
+
+      # Só roda se algo falhou depois que as imagens foram guardadas,
+      # ou seja, quando a produção pode ter sido trocada.
+      - name: Voltar Versao Anterior
+        if: failure() && env.IMAGENS_GUARDADAS == 'sim'
+        run: |
+          cd ~/projetos/estoque_ti
+          set -x
+          docker compose logs --tail 100 api frontend || true
+
+          # código e imagens da versão anterior
+          git reset --hard "$COMMIT_ANTERIOR"
+          docker tag estoque_ti-api:anterior estoque_ti-api:latest
+          docker tag estoque_ti-frontend:anterior estoque_ti-frontend:latest
+
+          # se o deploy aplicou migração, o banco volta para o backup feito antes dela
+          docker compose stop api
+          migracao_atual=$(docker compose run --rm --no-deps -T --entrypoint alembic api current < /dev/null 2>/dev/null | awk 'NF {v=$1} END {print v}')
+          if [ -n "$MIGRACAO_ANTERIOR" ] && [ "$migracao_atual" != "$MIGRACAO_ANTERIOR" ]; then
+            echo "Banco em $migracao_atual, era $MIGRACAO_ANTERIOR: restaurando $BACKUP_DEPLOY"
+            docker compose run --rm --no-deps -T --entrypoint sh api -c \
+              "cp /data/estoque.db /backups/falha-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.db 2>/dev/null; \
+               cp /backups/${BACKUP_DEPLOY} /data/estoque.db && rm -f /data/estoque.db-wal /data/estoque.db-shm" < /dev/null
+          fi
+
+          docker compose up -d --no-build --force-recreate api frontend
+
+          for tentativa in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:8000/ >/dev/null \
+              && curl --fail --silent http://127.0.0.1/ >/dev/null; then
+              echo "::error::Deploy falhou e a versao anterior ($COMMIT_ANTERIOR) foi restaurada."
+              exit 1
+            fi
+            sleep 2
+          done
+          echo "::error::Deploy falhou e a versao anterior tambem nao respondeu. Verifique a VM."
           docker compose logs --tail 100 api frontend
           exit 1
