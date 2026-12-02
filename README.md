@@ -56,7 +56,7 @@ Antes de uma restauração, pare a API e preserve uma cópia do banco atual. Nun
 O cron do usuário `estoque` roda `scripts/backup_diario.sh` todo dia às 02:00 (05:00 UTC). O script:
 
 1. cria `backups/diario-AAAAMMDD-HHMMSS.db` e verifica a integridade;
-2. copia o arquivo para `\192.168.10.9\Documentos\Ti\Yago Canton\Backup Estoque TI` e confere o tamanho;
+2. copia o arquivo para `\\192.168.10.9\Documentos\Ti\Yago Canton\Backup Estoque TI` e confere o tamanho;
 3. apaga da VM os diários com mais de 30 dias. No servidor de documentos ficam todos.
 
 O log fica em `backups/backup_diario.log`. A cópia precisa do `smbclient` e de `~/.credenciais-backup-estoque` (`chmod 600`), descritos no começo do script.
