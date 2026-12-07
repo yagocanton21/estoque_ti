@@ -204,6 +204,16 @@ def test_membros_em_ordem_numerica_da_conta(client):
     assert [m["pessoa"] for m in criada["membros"]] == ["Um", "Dois", "Dez", "Sem conta"]
 
 
+def test_total_de_internet(client):
+    _criar(client, ferramenta="internet", nome="Provedor A", tipo="individual", vagas=1, valor=300)
+    _criar(client, ferramenta="internet", nome="Provedor B", tipo="individual", vagas=1, valor=199.9)
+    _criar(client, ferramenta="claude", valor=600)
+
+    resumo = client.get("/licencas/resumo?ferramenta=internet").json()
+    assert resumo["custo_mensal"] == 499.9
+    assert resumo["assinaturas_ativas"] == 2
+
+
 def test_resumo_vazio(client):
     resumo = client.get("/licencas/resumo").json()
     assert resumo == {

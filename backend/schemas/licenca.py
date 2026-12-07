@@ -3,7 +3,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-Ferramenta = Literal["claude", "chatgpt", "gemini", "copilot", "cursor", "office365", "outro"]
+Ferramenta = Literal["claude", "chatgpt", "gemini", "copilot", "cursor", "office365", "internet", "outro"]
 Tipo = Literal["individual", "familia", "equipe"]
 Ciclo = Literal["mensal", "anual"]
 FormaPagamento = Literal["cartao_empresa", "cartao_pessoal_reembolso", "boleto", "pix", "outro"]
