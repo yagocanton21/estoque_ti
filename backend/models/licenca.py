@@ -67,6 +67,8 @@ class LicencaAssinatura(Base):
     conta_titular = Column(String(150), nullable=False)
     vagas = Column(Integer, nullable=False, default=1)
     valor = Column(Numeric(12, 2), nullable=False)
+    # quando preenchido, valor = valor_por_vaga * vagas
+    valor_por_vaga = Column(Numeric(12, 2), nullable=True)
     ciclo = Column(String(10), nullable=False, default="mensal")
     forma_pagamento = Column(String(30), nullable=False)
     cartao_final = Column(String(4), nullable=True)

@@ -66,6 +66,7 @@ class AssinaturaBase(BaseModel):
     conta_titular: str = Field(..., min_length=2, max_length=150)
     vagas: int = Field(default=1, ge=1, le=MAX_VAGAS)
     valor: float = Field(..., gt=0, le=99_999_999, description="Valor em reais cobrado por ciclo")
+    valor_por_vaga: Optional[float] = Field(default=None, gt=0, le=99_999_999, description="Se informado, o valor é calculado")
     ciclo: Ciclo = "mensal"
     forma_pagamento: FormaPagamento
     cartao_final: Optional[str] = Field(default=None, max_length=4)
@@ -115,6 +116,11 @@ class AssinaturaBase(BaseModel):
                 raise ValueError("O final do cartão só vale para pagamento com cartão.")
             if len(self.cartao_final) != 4 or not self.cartao_final.isdigit():
                 raise ValueError("Informe só os 4 últimos dígitos do cartão.")
+        if self.valor_por_vaga is not None:
+            self.valor_por_vaga = round(self.valor_por_vaga, 2)
+            self.valor = round(self.valor_por_vaga * self.vagas, 2)
+            if self.valor > 99_999_999:
+                raise ValueError("O total das vagas passa do valor máximo.")
         if self.valor <= 0:
             raise ValueError("O valor deve ser maior que zero.")
         return self

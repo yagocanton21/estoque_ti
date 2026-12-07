@@ -46,6 +46,7 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
   const [vagas, setVagas] = useState(String(assinatura?.vagas ?? 1));
   const [contaTitular, setContaTitular] = useState(assinatura?.conta_titular ?? '');
   const [valor, setValor] = useState(valorParaTexto(assinatura?.valor));
+  const [valorPorVaga, setValorPorVaga] = useState(valorParaTexto(assinatura?.valor_por_vaga ?? undefined));
   const [ciclo, setCiclo] = useState<Ciclo>(assinatura?.ciclo ?? 'mensal');
   const [formaPagamento, setFormaPagamento] = useState<FormaPagamento>(assinatura?.forma_pagamento ?? 'cartao_empresa');
   const [cartaoFinal, setCartaoFinal] = useState(assinatura?.cartao_final ?? '');
@@ -70,6 +71,12 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
   const totalVagas = individual ? 1 : Math.max(1, Number.parseInt(vagas, 10) || 1);
   const comCartao = pagaComCartao(formaPagamento);
   const semVagas = membros.length >= totalVagas;
+  // com valor por vaga, o total é calculado e o campo Valor fica travado
+  const porVaga = !individual && valorPorVaga.trim() ? converterMoeda(valorPorVaga) : null;
+  const totalCalculado =
+    porVaga !== null && Number.isFinite(porVaga) && porVaga > 0
+      ? Math.round(Math.round(porVaga * 100) * totalVagas) / 100
+      : null;
 
   const trocarTipo = (novo: TipoAssinatura) => {
     setTipo(novo);
@@ -93,7 +100,11 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
 
   const enviar = (evento: React.FormEvent) => {
     evento.preventDefault();
-    const numero = converterMoeda(valor);
+    if (porVaga !== null && totalCalculado === null) {
+      setErroLocal('O valor por vaga deve ser maior que zero. Ex: 110,88');
+      return;
+    }
+    const numero = totalCalculado ?? converterMoeda(valor);
     if (!Number.isFinite(numero) || numero <= 0) {
       setErroLocal('Informe um valor maior que zero. Ex: 110,00');
       return;
@@ -116,6 +127,7 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
         conta_titular: contaTitular.trim(),
         vagas: totalVagas,
         valor: Math.round(numero * 100) / 100,
+        valor_por_vaga: porVaga !== null ? Math.round(porVaga * 100) / 100 : null,
         ciclo,
         forma_pagamento: formaPagamento,
         cartao_final: comCartao && cartaoFinal.trim() ? cartaoFinal.trim() : null,
@@ -226,12 +238,27 @@ export function ModalLicenca({ assinatura, salvando, erro, sugestoesPessoas, onC
 
           <fieldset className="licenca-grupo">
             <legend>Custo e pagamento</legend>
+            {!individual && (
+              <label className="form-field" htmlFor="licenca-valor-vaga">
+                <span>Valor por vaga (R$, opcional)</span>
+                <input
+                  id="licenca-valor-vaga"
+                  value={valorPorVaga}
+                  onChange={(e) => setValorPorVaga(e.target.value)}
+                  inputMode="decimal"
+                  placeholder="110,88"
+                  autoComplete="off"
+                />
+                <small>Preenchido, o valor total é calculado pelas vagas.</small>
+              </label>
+            )}
             <div className="estoque-linha">
               <label className="form-field" htmlFor="licenca-valor">
                 <span>Valor (R$)</span>
                 <input
                   id="licenca-valor"
-                  value={valor}
+                  value={totalCalculado !== null ? valorParaTexto(totalCalculado) : valor}
+                  readOnly={totalCalculado !== null}
                   onChange={(e) => setValor(e.target.value)}
                   inputMode="decimal"
                   placeholder="110,00"
