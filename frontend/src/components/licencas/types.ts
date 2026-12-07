@@ -1,4 +1,4 @@
-export type Ferramenta = 'claude' | 'chatgpt' | 'gemini' | 'copilot' | 'cursor' | 'outro';
+export type Ferramenta = 'claude' | 'chatgpt' | 'gemini' | 'copilot' | 'cursor' | 'office365' | 'outro';
 export type TipoAssinatura = 'individual' | 'familia' | 'equipe';
 export type Ciclo = 'mensal' | 'anual';
 export type FormaPagamento = 'cartao_empresa' | 'cartao_pessoal_reembolso' | 'boleto' | 'pix' | 'outro';
@@ -58,6 +58,7 @@ export interface ResumoLicencas {
   custo_mensal: number;
   assinaturas_ativas: number;
   pessoas_atendidas: number;
+  vagas_total: number;
   vagas_livres: number;
   renovacoes_proximas: number;
   por_ferramenta: { ferramenta: Ferramenta; assinaturas: number; custo_mensal: number }[];
@@ -69,6 +70,7 @@ export const FERRAMENTAS: Record<Ferramenta, string> = {
   gemini: 'Gemini',
   copilot: 'Copilot',
   cursor: 'Cursor',
+  office365: 'Office 365',
   outro: 'Outra',
 };
 

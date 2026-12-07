@@ -3,7 +3,7 @@ from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator, model_validator
 
-Ferramenta = Literal["claude", "chatgpt", "gemini", "copilot", "cursor", "outro"]
+Ferramenta = Literal["claude", "chatgpt", "gemini", "copilot", "cursor", "office365", "outro"]
 Tipo = Literal["individual", "familia", "equipe"]
 Ciclo = Literal["mensal", "anual"]
 FormaPagamento = Literal["cartao_empresa", "cartao_pessoal_reembolso", "boleto", "pix", "outro"]
@@ -168,6 +168,7 @@ class ResumoLicencasResponse(BaseModel):
     custo_mensal: float
     assinaturas_ativas: int
     pessoas_atendidas: int
+    vagas_total: int
     vagas_livres: int
     renovacoes_proximas: int
     por_ferramenta: list[CustoPorFerramenta]

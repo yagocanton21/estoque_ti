@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Licenças de ferramentas de IA: totais, filtros e um cartão por assinatura
+   Licenças de software: totais, filtros e um cartão por assinatura
    ========================================================================== */
 .licencas-header {
   display: flex;
@@ -148,6 +148,7 @@
 .licenca-gemini { --cor-ferramenta: #4c8df6; }
 .licenca-copilot { --cor-ferramenta: #a78bfa; }
 .licenca-cursor { --cor-ferramenta: #e5e7eb; }
+.licenca-office365 { --cor-ferramenta: #eb5a2a; }
 
 .licenca-card-cancelada,
 .licenca-card-suspensa {

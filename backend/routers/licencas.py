@@ -123,13 +123,15 @@ def listar_assinaturas(
 
 
 @router.get("/resumo", response_model=ResumoLicencasResponse)
-def resumo_licencas(db: Session = Depends(get_db)):
-    assinaturas = (
+def resumo_licencas(ferramenta: Optional[Ferramenta] = None, db: Session = Depends(get_db)):
+    consulta = (
         db.query(LicencaAssinatura)
         .options(selectinload(LicencaAssinatura.membros))
         .filter(LicencaAssinatura.status.notin_(STATUS_FORA_DOS_TOTAIS))
-        .all()
     )
+    if ferramenta:
+        consulta = consulta.filter(LicencaAssinatura.ferramenta == ferramenta)
+    assinaturas = consulta.all()
     limite_renovacao = hoje_no_brasil() + timedelta(days=DIAS_AVISO_RENOVACAO)
 
     pessoas: set[str] = set()
@@ -164,6 +166,7 @@ def resumo_licencas(db: Session = Depends(get_db)):
         "custo_mensal": round(custo_total, 2),
         "assinaturas_ativas": len(assinaturas),
         "pessoas_atendidas": len(pessoas) + individuais,
+        "vagas_total": sum(a.vagas for a in assinaturas),
         "vagas_livres": vagas_livres,
         "renovacoes_proximas": renovacoes,
         "por_ferramenta": sorted(por_ferramenta.values(), key=lambda g: g["custo_mensal"], reverse=True),
