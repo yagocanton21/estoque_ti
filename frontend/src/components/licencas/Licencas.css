@@ -404,6 +404,24 @@
   font-size: 0.8rem;
 }
 
+.licenca-membro-edicao {
+  flex: 1;
+  min-width: 0;
+}
+
+.licenca-membro-botoes {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (max-width: 560px) {
+  .licenca-membro-edicao {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 .btn.licenca-remover-membro {
   flex-shrink: 0;
   padding: 0.35rem 0.75rem;
