@@ -28,6 +28,7 @@ from schemas.orcamento import (
     SugestaoItemCotado,
 )
 from models.orcamento import Orcamento
+from services.financeiro import orcamento_vencedor, preco_medio
 from services.gerador_pdf import gerar_pdf_orcamento_bytes, sanitizar_nome_arquivo
 from datetime import datetime, timezone
 from typing import Literal, Optional
@@ -463,11 +464,11 @@ def entregar_item_compra(id: int, db: Session = Depends(get_db)):
     item = db.get(Item, compra.item_id) if compra.item_id else buscar_item_estoque_por_nome(db, compra.nome)
     if item:
         compra.item_id = item.id
-        db.execute(
-            update(Item)
-            .where(Item.id == item.id)
-            .values(quantidade=Item.quantidade + compra.quantidade)
-        )
+        valores = {"quantidade": Item.quantidade + compra.quantidade}
+        vencedor = orcamento_vencedor(compra)
+        if vencedor and vencedor.preco_unitario > 0:
+            valores["preco_unitario"] = preco_medio(compra.quantidade, vencedor.preco_unitario)
+        db.execute(update(Item).where(Item.id == item.id).values(**valores))
         db.refresh(item)
         db.add(
             Movimentacao(

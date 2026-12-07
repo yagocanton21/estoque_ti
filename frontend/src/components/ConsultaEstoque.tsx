@@ -72,6 +72,7 @@ export function ConsultaEstoque() {
       quantidade: item.quantidade,
       quantidade_minima: item.quantidade_minima ?? 0,
       foto_url: item.foto_url,
+      preco_unitario: item.preco_unitario?.toString() ?? '',
     });
   };
 
@@ -88,6 +89,7 @@ export function ConsultaEstoque() {
         quantidade: edicao.quantidade,
         quantidade_minima: edicao.quantidade_minima,
         foto_url: edicao.foto_url,
+        preco_unitario: edicao.preco_unitario ? Number(edicao.preco_unitario) : null,
       });
 
       if (edicao.foto_arquivo) {

@@ -6,6 +6,7 @@ export interface Item {
   quantidade: number;
   quantidade_minima: number | null;
   foto_url?: string;
+  preco_unitario?: number | null;
 }
 
 export interface EdicaoItem {
@@ -16,6 +17,8 @@ export interface EdicaoItem {
   quantidade: number;
   quantidade_minima: number;
   foto_url?: string;
+  /** Texto do campo; vazio = sem preço. */
+  preco_unitario: string;
   foto_arquivo?: File;
 }
 

@@ -89,7 +89,7 @@ export function Licencas() {
     const timeout = window.setTimeout(() => {
       Promise.all([
         axios.get<Assinatura[]>(`/api/licencas/?${parametros}`),
-        axios.get<ResumoLicencas>('/api/licencas/resumo'),
+        axios.get<ResumoLicencas>('/api/licencas/resumo', { params: { ferramenta: ferramenta || undefined } }),
       ])
         .then(([lista, totais]) => {
           if (cancelado) return;
@@ -181,6 +181,14 @@ export function Licencas() {
           cor: 'verde',
           icone: <path d="M4 7h16v12H4zM8 7V5h8v2M4 12h16" />,
         },
+        ...(ferramenta
+          ? [{
+              rotulo: 'Vagas contratadas',
+              valor: resumo.vagas_total,
+              cor: 'amarelo' as const,
+              icone: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />,
+            }]
+          : []),
         {
           rotulo: 'Pessoas',
           valor: resumo.pessoas_atendidas,
@@ -195,7 +203,7 @@ export function Licencas() {
       <div className="licencas-header">
         <div>
           <h1>Licenças</h1>
-          <p>Assinaturas de ferramentas de IA: quem usa, quanto custa e como é paga.</p>
+          <p>Assinaturas de software: quem usa, quanto custa e como é paga.</p>
         </div>
         <button ref={botaoNovoRef} type="button" className="btn btn-primary" onClick={abrirNovo}>
           + Nova licença

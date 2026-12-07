@@ -182,12 +182,25 @@ def test_resumo(client):
     assert resumo["por_ferramenta"][0] == {"ferramenta": "claude", "assinaturas": 1, "custo_mensal": 600}
 
 
+def test_resumo_por_ferramenta(client):
+    _criar(client, ferramenta="office365", valor=500, vagas=10, membros=[{"pessoa": "Ana"}])
+    _criar(client, ferramenta="office365", valor=1200, ciclo="anual", vagas=5)
+    _criar(client, ferramenta="claude", valor=600)
+
+    resumo = client.get("/licencas/resumo?ferramenta=office365").json()
+    assert resumo["custo_mensal"] == 600  # 500 + 1200/12
+    assert resumo["assinaturas_ativas"] == 2
+    assert resumo["vagas_total"] == 15
+    assert resumo["pessoas_atendidas"] == 1
+
+
 def test_resumo_vazio(client):
     resumo = client.get("/licencas/resumo").json()
     assert resumo == {
         "custo_mensal": 0,
         "assinaturas_ativas": 0,
         "pessoas_atendidas": 0,
+        "vagas_total": 0,
         "vagas_livres": 0,
         "renovacoes_proximas": 0,
         "por_ferramenta": [],

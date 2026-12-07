@@ -9,6 +9,7 @@ from schemas.item import ItemCreate, ItemResponse
 from pydantic import BaseModel
 from typing import List
 from sqlalchemy import func, or_
+from services.financeiro import resumo_financeiro
 
 class PaginatedItemResponse(BaseModel):
     total: int
@@ -87,6 +88,11 @@ def listar_itens_criticos_paginados(skip: int = 0, limit: int = 10, db: Session 
     )
     return {"total": total, "items": items}
 
+@router.get("/resumo-financeiro")
+def obter_resumo_financeiro(db: Session = Depends(get_db)):
+    return resumo_financeiro(db)
+
+
 @router.get("/{id}", response_model=ItemResponse)
 def buscar_item(id: int, db: Session = Depends(get_db)):
     db_item = db.query(Item).filter(Item.id == id).first()
@@ -115,6 +121,9 @@ def atualizar_item(id: int, item: ItemCreate, db: Session = Depends(get_db)):
     foto_anterior = db_item.foto_url
     for campo, valor in item.model_dump().items():
         if campo == "quantidade":
+            continue
+        # quem não envia o preço não apaga o que já está salvo
+        if campo == "preco_unitario" and campo not in item.model_fields_set:
             continue
         setattr(db_item, campo, valor)
     db.commit()

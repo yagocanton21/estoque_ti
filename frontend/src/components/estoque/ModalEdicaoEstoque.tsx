@@ -164,6 +164,19 @@ export function ModalEdicaoEstoque({
               />
             </label>
 
+            <label className="form-field" htmlFor="editar-preco">
+              <span>Preço unitário (R$)</span>
+              <input
+                id="editar-preco"
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                value={edicao.preco_unitario}
+                onChange={(evento) => onChange({ ...edicao, preco_unitario: evento.target.value })}
+              />
+            </label>
+
             <div className="form-field form-field-wide photo-management-field">
               <div className="photo-field-header">
                 <span>Foto do produto</span>

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, CheckConstraint
+from sqlalchemy import Column, Integer, String, CheckConstraint, Numeric
 from database import Base
 
 class Item(Base):
@@ -14,3 +14,4 @@ class Item(Base):
     quantidade = Column(Integer, nullable=False)
     quantidade_minima = Column(Integer, nullable=True, default=0)
     foto_url = Column(String, nullable=True)
+    preco_unitario = Column(Numeric(12, 2), nullable=True)

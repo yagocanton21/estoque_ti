@@ -4,6 +4,7 @@ import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { ResumoBackups } from './painel-backups/ResumoBackups';
 import type { ResumoBackups as Resumo } from './painel-backups/types';
 import { PainelTotais, type Total } from './relacao-ips/PainelTotais';
+import { ResumoFinanceiro } from './ResumoFinanceiro';
 import './Dashboard.css';
 
 interface Item {
@@ -118,6 +119,8 @@ export function Dashboard({ onNavigate, resumoBackups, erroBackups }: DashboardP
       <div className="dashboard-totais">
         <PainelTotais numeros={totais} resultados={null} />
       </div>
+
+      <ResumoFinanceiro />
 
       <div className="dashboard-panels">
         <section className="card dashboard-panel">

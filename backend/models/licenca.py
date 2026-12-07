@@ -8,7 +8,7 @@ from sqlalchemy.orm import relationship
 
 from database import Base
 
-FERRAMENTAS = ("claude", "chatgpt", "gemini", "copilot", "cursor", "outro")
+FERRAMENTAS = ("claude", "chatgpt", "gemini", "copilot", "cursor", "office365", "outro")
 TIPOS = ("individual", "familia", "equipe")
 CICLOS = ("mensal", "anual")
 FORMAS_PAGAMENTO = ("cartao_empresa", "cartao_pessoal_reembolso", "boleto", "pix", "outro")
