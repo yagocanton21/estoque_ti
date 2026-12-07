@@ -21,6 +21,8 @@ export interface DadosAssinatura {
   conta_titular: string;
   vagas: number;
   valor: number;
+  /** Quando preenchido, a API calcula o valor (por vaga × vagas). */
+  valor_por_vaga: number | null;
   ciclo: Ciclo;
   forma_pagamento: FormaPagamento;
   cartao_final: string | null;
@@ -173,11 +175,11 @@ export function mensagemDeErro(error: any, padrao: string): string {
 
 export function dadosDaAssinatura(assinatura: Assinatura): DadosAssinatura {
   const {
-    ferramenta, nome, plano, tipo, conta_titular, vagas, valor, ciclo, forma_pagamento,
+    ferramenta, nome, plano, tipo, conta_titular, vagas, valor, valor_por_vaga, ciclo, forma_pagamento,
     cartao_final, forma_pagamento_outra, responsavel_pagamento, proxima_renovacao, dia_cobranca, status, observacao,
   } = assinatura;
   return {
-    ferramenta, nome, plano, tipo, conta_titular, vagas, valor, ciclo, forma_pagamento,
+    ferramenta, nome, plano, tipo, conta_titular, vagas, valor, valor_por_vaga, ciclo, forma_pagamento,
     cartao_final, forma_pagamento_outra, responsavel_pagamento, proxima_renovacao, dia_cobranca, status, observacao,
   };
 }

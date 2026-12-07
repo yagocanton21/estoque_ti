@@ -194,6 +194,17 @@ def test_resumo_por_ferramenta(client):
     assert resumo["pessoas_atendidas"] == 1
 
 
+def test_valor_por_vaga_calcula_o_total(client):
+    criada = _criar(client, vagas=34, valor=1, valor_por_vaga=110.88)
+    assert criada["valor"] == 3769.92
+
+    dados = _assinatura(vagas=35, valor=1, valor_por_vaga=110.88)
+    dados.pop("membros", None)
+    atualizada = client.put(f"/licencas/{criada['id']}", json=dados).json()
+    assert atualizada["valor"] == 3880.8
+    assert atualizada["valor_por_vaga"] == 110.88
+
+
 def test_membros_em_ordem_numerica_da_conta(client):
     criada = _criar(client, vagas=4, membros=[
         {"pessoa": "Sem conta"},
