@@ -36,7 +36,7 @@ def test_cria_assinatura_com_membros(client):
     criada = _criar(client, membros=[{"pessoa": " Ana Souza "}, {"pessoa": "Bruno", "conta_usada": "bruno@x.com"}])
 
     assert criada["nome"] == "Claude Max - TI"
-    assert [m["pessoa"] for m in criada["membros"]] == ["Ana Souza", "Bruno"]
+    assert [m["pessoa"] for m in criada["membros"]] == ["Bruno", "Ana Souza"]  # sem conta vai ao fim
     assert criada["custo_mensal"] == 600
     assert criada["custo_por_pessoa"] == 300
     assert criada["status"] == "ativa"
