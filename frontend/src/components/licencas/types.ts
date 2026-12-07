@@ -1,4 +1,4 @@
-export type Ferramenta = 'claude' | 'chatgpt' | 'gemini' | 'copilot' | 'cursor' | 'office365' | 'outro';
+export type Ferramenta = 'claude' | 'chatgpt' | 'gemini' | 'copilot' | 'cursor' | 'office365' | 'internet' | 'outro';
 export type TipoAssinatura = 'individual' | 'familia' | 'equipe';
 export type Ciclo = 'mensal' | 'anual';
 export type FormaPagamento = 'cartao_empresa' | 'cartao_pessoal_reembolso' | 'boleto' | 'pix' | 'outro';
@@ -73,6 +73,7 @@ export const FERRAMENTAS: Record<Ferramenta, string> = {
   copilot: 'Copilot',
   cursor: 'Cursor',
   office365: 'Office 365',
+  internet: 'Internet',
   outro: 'Outra',
 };
 

@@ -14,6 +14,7 @@ import {
   situacaoRenovacao,
   type Assinatura,
   type AssinaturaDetalhe,
+  type Membro,
 } from './types';
 
 interface ModalDetalheLicencaProps {
@@ -39,6 +40,7 @@ export function ModalDetalheLicenca({
   const [ocupado, setOcupado] = useState(false);
   const [novaPessoa, setNovaPessoa] = useState('');
   const [novaConta, setNovaConta] = useState('');
+  const [edicao, setEdicao] = useState<{ id: number; pessoa: string; conta: string } | null>(null);
   const emEnvioRef = useRef(false);
 
   const carregar = useCallback(async () => {
@@ -97,6 +99,26 @@ export function ModalDetalheLicenca({
       setNovaPessoa('');
       setNovaConta('');
     }
+  };
+
+  const salvarMembro = async (evento: React.FormEvent, membro: Membro) => {
+    evento.preventDefault();
+    if (!edicao) return;
+    const pessoa = edicao.pessoa.trim();
+    if (pessoa.length < 2) {
+      setErro('Informe o nome da pessoa com pelo menos 2 caracteres.');
+      return;
+    }
+    const ok = await executar(
+      // "desde" vai junto para a edição não apagar a data
+      () => axios.put(`/api/licencas/${assinaturaId}/membros/${membro.id}`, {
+        pessoa,
+        conta_usada: edicao.conta.trim() || null,
+        desde: membro.desde,
+      }),
+      'Não foi possível salvar o membro.',
+    );
+    if (ok) setEdicao(null);
   };
 
   const removerMembro = (id: number, pessoa: string) => {
@@ -215,18 +237,62 @@ export function ModalDetalheLicenca({
                 <ul>
                   {assinatura.membros.map((membro) => (
                     <li key={membro.id}>
-                      <div>
-                        <strong>{membro.pessoa}</strong>
-                        {membro.conta_usada && <small>{membro.conta_usada}</small>}
-                      </div>
-                      <button
-                        type="button"
-                        className="btn btn-outline licenca-remover-membro"
-                        onClick={() => removerMembro(membro.id, membro.pessoa)}
-                        disabled={ocupado}
-                      >
-                        Remover
-                      </button>
+                      {edicao?.id === membro.id ? (
+                        <form className="licenca-membro-linha licenca-membro-edicao" onSubmit={(e) => salvarMembro(e, membro)}>
+                          <input
+                            value={edicao.pessoa}
+                            onChange={(e) => setEdicao({ ...edicao, pessoa: e.target.value })}
+                            aria-label="Nome de quem usa"
+                            maxLength={150}
+                            autoComplete="off"
+                            autoFocus
+                          />
+                          <input
+                            value={edicao.conta}
+                            onChange={(e) => setEdicao({ ...edicao, conta: e.target.value })}
+                            placeholder="Conta usada (opcional)"
+                            aria-label="Conta usada"
+                            maxLength={150}
+                            autoComplete="off"
+                          />
+                          <span className="licenca-membro-botoes">
+                            <button type="submit" className="btn btn-primary licenca-remover-membro" disabled={ocupado}>
+                              Salvar
+                            </button>
+                            <button type="button" className="btn btn-outline licenca-remover-membro" onClick={() => setEdicao(null)} disabled={ocupado}>
+                              Cancelar
+                            </button>
+                          </span>
+                        </form>
+                      ) : (
+                        <>
+                          <div>
+                            <strong>{membro.pessoa}</strong>
+                            {membro.conta_usada && <small>{membro.conta_usada}</small>}
+                          </div>
+                          <span className="licenca-membro-botoes">
+                            <button
+                              type="button"
+                              className="btn btn-outline licenca-remover-membro"
+                              onClick={() => {
+                                setErro(null);
+                                setEdicao({ id: membro.id, pessoa: membro.pessoa, conta: membro.conta_usada ?? '' });
+                              }}
+                              disabled={ocupado}
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              className="btn btn-outline licenca-remover-membro"
+                              onClick={() => removerMembro(membro.id, membro.pessoa)}
+                              disabled={ocupado}
+                            >
+                              Remover
+                            </button>
+                          </span>
+                        </>
+                      )}
                     </li>
                   ))}
                 </ul>

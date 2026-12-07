@@ -36,7 +36,7 @@ def test_cria_assinatura_com_membros(client):
     criada = _criar(client, membros=[{"pessoa": " Ana Souza "}, {"pessoa": "Bruno", "conta_usada": "bruno@x.com"}])
 
     assert criada["nome"] == "Claude Max - TI"
-    assert [m["pessoa"] for m in criada["membros"]] == ["Ana Souza", "Bruno"]
+    assert [m["pessoa"] for m in criada["membros"]] == ["Bruno", "Ana Souza"]  # sem conta vai ao fim
     assert criada["custo_mensal"] == 600
     assert criada["custo_por_pessoa"] == 300
     assert criada["status"] == "ativa"
@@ -203,6 +203,26 @@ def test_valor_por_vaga_calcula_o_total(client):
     atualizada = client.put(f"/licencas/{criada['id']}", json=dados).json()
     assert atualizada["valor"] == 3880.8
     assert atualizada["valor_por_vaga"] == 110.88
+
+
+def test_membros_em_ordem_numerica_da_conta(client):
+    criada = _criar(client, vagas=4, membros=[
+        {"pessoa": "Sem conta"},
+        {"pessoa": "Dez", "conta_usada": "licenca10@empresa.com"},
+        {"pessoa": "Dois", "conta_usada": "licenca2@empresa.com"},
+        {"pessoa": "Um", "conta_usada": "Licenca1@empresa.com"},
+    ])
+    assert [m["pessoa"] for m in criada["membros"]] == ["Um", "Dois", "Dez", "Sem conta"]
+
+
+def test_total_de_internet(client):
+    _criar(client, ferramenta="internet", nome="Provedor A", tipo="individual", vagas=1, valor=300)
+    _criar(client, ferramenta="internet", nome="Provedor B", tipo="individual", vagas=1, valor=199.9)
+    _criar(client, ferramenta="claude", valor=600)
+
+    resumo = client.get("/licencas/resumo?ferramenta=internet").json()
+    assert resumo["custo_mensal"] == 499.9
+    assert resumo["assinaturas_ativas"] == 2
 
 
 def test_resumo_vazio(client):

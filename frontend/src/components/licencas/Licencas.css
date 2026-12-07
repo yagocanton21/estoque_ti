@@ -149,6 +149,7 @@
 .licenca-copilot { --cor-ferramenta: #a78bfa; }
 .licenca-cursor { --cor-ferramenta: #e5e7eb; }
 .licenca-office365 { --cor-ferramenta: #eb5a2a; }
+.licenca-internet { --cor-ferramenta: #22d3ee; }
 
 .licenca-card-cancelada,
 .licenca-card-suspensa {
@@ -402,6 +403,24 @@
 .licenca-membros li small {
   color: var(--text-muted);
   font-size: 0.8rem;
+}
+
+.licenca-membro-edicao {
+  flex: 1;
+  min-width: 0;
+}
+
+.licenca-membro-botoes {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+@media (max-width: 560px) {
+  .licenca-membro-edicao {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .btn.licenca-remover-membro {
