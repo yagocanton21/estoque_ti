@@ -119,7 +119,12 @@ def listar_assinaturas(
             )
         )
 
-    return consulta.order_by(func.lower(LicencaAssinatura.nome), LicencaAssinatura.id).all()
+    return consulta.order_by(
+        LicencaAssinatura.ferramenta,
+        func.lower(LicencaAssinatura.plano),
+        func.lower(LicencaAssinatura.nome),
+        LicencaAssinatura.id,
+    ).all()
 
 
 @router.get("/resumo", response_model=ResumoLicencasResponse)

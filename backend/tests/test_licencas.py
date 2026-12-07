@@ -162,6 +162,16 @@ def test_lista_esconde_canceladas_e_filtra(client):
     assert client.get("/licencas/?status=invalido").status_code == 422
 
 
+def test_lista_agrupa_por_ferramenta_e_plano(client):
+    _criar(client, nome="Gabriel", plano="Pro")
+    _criar(client, nome="Impacto", ferramenta="gemini", plano="AI Pro")
+    _criar(client, nome="Ana", plano="Max 5x")
+    _criar(client, nome="Nelson", plano="Pro")
+
+    nomes = [a["nome"] for a in client.get("/licencas/").json()]
+    assert nomes == ["Ana", "Gabriel", "Nelson", "Impacto"]
+
+
 def test_resumo(client):
     hoje = datetime.now(timezone(timedelta(hours=-3))).date()
     _criar(client, valor=600, vagas=3, membros=[{"pessoa": "Ana"}, {"pessoa": "Bruno"}],
