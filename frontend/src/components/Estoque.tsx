@@ -11,6 +11,7 @@ export function Estoque() {
   const [marca, setMarca] = useState('');
   const [modelo, setModelo] = useState('');
   const [fotoUrl, setFotoUrl] = useState('');
+  const [preco, setPreco] = useState('');
   const [quantidade, setQuantidade] = useState(0);
   const [quantidadeMinima, setQuantidadeMinima] = useState(0);
   const [salvando, setSalvando] = useState(false);
@@ -30,11 +31,13 @@ export function Estoque() {
         quantidade,
         quantidade_minima: quantidadeMinima,
         foto_url: fotoUrl.trim() || null,
+        preco_unitario: preco ? Number(preco) : null,
       });
       setNome('');
       setMarca('');
       setModelo('');
       setFotoUrl('');
+      setPreco('');
       setQuantidade(0);
       setQuantidadeMinima(0);
       setFeedback({ type: 'success', text: `Produto “${nome}” cadastrado com sucesso.` });
@@ -127,6 +130,20 @@ export function Estoque() {
                 ajuda="O sistema avisará quando chegar neste número."
               />
             </div>
+            <label className="form-field" htmlFor="produto-preco">
+              <span>Preço unitário (R$)</span>
+              <input
+                id="produto-preco"
+                type="number"
+                min="0.01"
+                step="0.01"
+                inputMode="decimal"
+                value={preco}
+                onChange={(evento) => setPreco(evento.target.value)}
+                placeholder="Ex: 89,90"
+              />
+              <small>Opcional. Cada compra entregue recalcula a média.</small>
+            </label>
           </section>
 
           <section className="estoque-bloco">

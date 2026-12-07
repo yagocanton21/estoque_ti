@@ -9,6 +9,7 @@ class ItemCreate(BaseModel):           # entrada (POST/PUT)
     quantidade: int = Field(ge=0, description="Quantidade não pode ser negativa")
     quantidade_minima: int | None = Field(default=0, ge=0, description="Mínimo não pode ser negativo")
     foto_url: str | None = None
+    preco_unitario: float | None = Field(default=None, gt=0, le=99_999_999, description="Preço unitário em reais")
 
     @field_validator("nome")
     @classmethod
