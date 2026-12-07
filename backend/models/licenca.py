@@ -1,4 +1,5 @@
 import calendar
+import re
 from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import (
@@ -36,6 +37,13 @@ def proxima_data_do_dia(dia: int, hoje: date) -> date:
             return candidata
         ano, mes = (ano + 1, 1) if mes == 12 else (ano, mes + 1)
     return candidata
+
+
+def _ordem_da_conta(membro: "LicencaMembro") -> tuple:
+    """Ordena pela conta usada, com números em ordem numérica (licenca2 antes de licenca10). Sem conta vai ao fim."""
+    conta = (membro.conta_usada or "").casefold()
+    partes = [int(parte) if parte.isdecimal() else parte for parte in re.split(r"(\d+)", conta)]
+    return (not conta, partes)
 
 
 def _agora_utc() -> datetime:
@@ -90,7 +98,7 @@ class LicencaAssinatura(Base):
 
     @property
     def membros_ativos(self) -> list["LicencaMembro"]:
-        return [membro for membro in self.membros if membro.ativo]
+        return sorted((membro for membro in self.membros if membro.ativo), key=_ordem_da_conta)
 
     @property
     def membros_removidos(self) -> list["LicencaMembro"]:

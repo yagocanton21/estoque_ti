@@ -36,7 +36,7 @@ def test_cria_assinatura_com_membros(client):
     criada = _criar(client, membros=[{"pessoa": " Ana Souza "}, {"pessoa": "Bruno", "conta_usada": "bruno@x.com"}])
 
     assert criada["nome"] == "Claude Max - TI"
-    assert [m["pessoa"] for m in criada["membros"]] == ["Ana Souza", "Bruno"]
+    assert [m["pessoa"] for m in criada["membros"]] == ["Bruno", "Ana Souza"]  # sem conta vai ao fim
     assert criada["custo_mensal"] == 600
     assert criada["custo_por_pessoa"] == 300
     assert criada["status"] == "ativa"
@@ -192,6 +192,16 @@ def test_resumo_por_ferramenta(client):
     assert resumo["assinaturas_ativas"] == 2
     assert resumo["vagas_total"] == 15
     assert resumo["pessoas_atendidas"] == 1
+
+
+def test_membros_em_ordem_numerica_da_conta(client):
+    criada = _criar(client, vagas=4, membros=[
+        {"pessoa": "Sem conta"},
+        {"pessoa": "Dez", "conta_usada": "licenca10@empresa.com"},
+        {"pessoa": "Dois", "conta_usada": "licenca2@empresa.com"},
+        {"pessoa": "Um", "conta_usada": "Licenca1@empresa.com"},
+    ])
+    assert [m["pessoa"] for m in criada["membros"]] == ["Um", "Dois", "Dez", "Sem conta"]
 
 
 def test_resumo_vazio(client):
