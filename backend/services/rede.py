@@ -1,8 +1,9 @@
-"""Situação da rede: IPs repetidos e máquinas online/offline (ping periódico)."""
+"""Situação da rede: IPs repetidos e máquinas online/offline (ping e portas)."""
 import ipaddress
 import logging
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -21,6 +22,9 @@ from models.rede import StatusRede
 log = logging.getLogger("rede")
 
 PINGS_SIMULTANEOS = 20
+
+# compartilhamento do Windows, WinRM, VNC e área de trabalho remota
+PORTAS_ALTERNATIVAS = (445, 5985, 5900, 3389)
 
 
 @dataclass(frozen=True)
@@ -81,12 +85,27 @@ def pingar(ip: str) -> bool:
     return not windows or b"TTL=" in resultado.stdout.upper()
 
 
+def porta_responde(ip: str, porta: int) -> bool:
+    try:
+        with socket.create_connection((ip, porta), timeout=1):
+            return True
+    except ConnectionRefusedError:
+        return True  # recusar a conexão também prova que o equipamento está ligado
+    except OSError:
+        return False
+
+
+def responde(ip: str) -> bool:
+    """Ping e, se não houver resposta, as portas: há máquina que bloqueia só o ping."""
+    return pingar(ip) or any(porta_responde(ip, porta) for porta in PORTAS_ALTERNATIVAS)
+
+
 def agora_utc() -> datetime:
     return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
-def verificar(db: Session, ping: Callable[[str], bool] = pingar) -> int:
-    """Faz ping em todos os endereços cadastrados e grava o resultado. Devolve quantos."""
+def verificar(db: Session, ping: Callable[[str], bool] = responde) -> int:
+    """Testa todos os endereços cadastrados e grava o resultado. Devolve quantos."""
     ips = sorted(donos_por_ip(listar_registros(db)))
     db.rollback()  # não segura transação de leitura enquanto espera a rede
 
