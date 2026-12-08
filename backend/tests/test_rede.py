@@ -1,3 +1,5 @@
+import pytest
+
 from database import SessionLocal
 from services import rede
 
@@ -97,3 +99,19 @@ def test_filtros_das_listas(client):
 
 def test_status_exige_login(unauthenticated_client):
     assert unauthenticated_client.get("/rede/status").status_code == 401
+
+
+def test_maquina_que_bloqueia_ping_conta_pela_porta(monkeypatch):
+    monkeypatch.setattr(rede, "pingar", lambda ip: False)
+    monkeypatch.setattr(rede, "porta_responde", lambda ip, porta: ip == "10.0.0.1" and porta == 5900)
+    assert rede.responde("10.0.0.1") is True
+    assert rede.responde("10.0.0.2") is False
+
+
+@pytest.mark.parametrize("erro, esperado", [(ConnectionRefusedError, True), (TimeoutError, False)])
+def test_porta_recusada_conta_como_ligada_e_silencio_nao(monkeypatch, erro, esperado):
+    def conectar(*args, **kwargs):
+        raise erro()
+
+    monkeypatch.setattr(rede.socket, "create_connection", conectar)
+    assert rede.porta_responde("10.0.0.1", 445) is esperado

@@ -16,7 +16,7 @@ function PontoSituacao({ status }: { status?: StatusRegistro }) {
     : '';
   const texto = {
     online: 'Online',
-    offline: `Sem resposta ao ping.${ultima || ' Nunca respondeu.'}`,
+    offline: `Sem resposta ao ping nem às portas.${ultima || ' Nunca respondeu.'}`,
     desconhecido: 'Ainda não verificado',
     sem_ip: 'Sem IP',
   }[situacao];
