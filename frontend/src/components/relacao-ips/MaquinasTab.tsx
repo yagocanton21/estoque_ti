@@ -12,6 +12,7 @@ import { baixarArquivo } from '../../utils/arquivos';
 import { useStatusRede, type FiltroSituacao } from './statusRede';
 import { totaisDaRede } from './totaisRede';
 import { formatarData } from '../../utils/formatters';
+import { copiarTexto } from '../../utils/copiarTexto';
 import './KpisMaquinas.css';
 import './FiltrosMaquinas.css';
 import './CardMaquina.css';
@@ -151,8 +152,8 @@ export function MaquinasTab() {
     }
   };
 
-  const handleCopiarIp = (ip: string, id: number) => {
-    navigator.clipboard.writeText(ip);
+  const handleCopiarIp = async (ip: string, id: number) => {
+    if (!(await copiarTexto(ip))) return;
     setIpCopiadoId(id);
     setTimeout(() => {
       setIpCopiadoId(null);

@@ -9,6 +9,7 @@ import { PainelTotais } from './PainelTotais';
 import { useStatusRede, type FiltroSituacao } from './statusRede';
 import { totaisDaRede } from './totaisRede';
 import { formatarData } from '../../utils/formatters';
+import { copiarTexto } from '../../utils/copiarTexto';
 import './CardMaquina.css';
 import './FiltrosMaquinas.css';
 
@@ -132,8 +133,8 @@ export function EquipamentosTab({ tipo, onAlterado }: EquipamentosTabProps) {
     }
   };
 
-  const copiarIp = (ip: string, id: number) => {
-    navigator.clipboard.writeText(ip);
+  const copiarIp = async (ip: string, id: number) => {
+    if (!(await copiarTexto(ip))) return;
     setIpCopiadoId(id);
     setTimeout(() => setIpCopiadoId(null), 2000);
   };
