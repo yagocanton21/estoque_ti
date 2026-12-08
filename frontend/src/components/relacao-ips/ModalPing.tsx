@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { obterToken } from '../../services/auth';
+import { copiarTexto } from '../../utils/copiarTexto';
 import './ModalPing.css';
 
 interface ModalPingProps {
@@ -177,8 +178,8 @@ export function ModalPing({ nome, ip, onClose }: ModalPingProps) {
     setStatusConexao('parado');
   };
 
-  const copiarComandoCmd = () => {
-    navigator.clipboard.writeText(`ping ${ip} -t`);
+  const copiarComandoCmd = async () => {
+    if (!(await copiarTexto(`ping ${ip} -t`))) return;
     setCopiado(true);
     setTimeout(() => setCopiado(false), 2500);
   };
