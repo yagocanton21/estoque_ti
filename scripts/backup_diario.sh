@@ -81,6 +81,9 @@ if [ "$tamanho_remoto" != "$tamanho_local" ]; then
 fi
 echo "Copiado para $SMB_COMPARTILHAMENTO/$SMB_PASTA/$nome ($tamanho_local bytes)"
 
+# marca lida pela Visão Geral para avisar quando o backup atrasa
+touch "$PROJETO/backups/ultimo_diario_ok"
+
 # 3. Na VM ficam só os diários dos últimos dias; no servidor ficam todos.
 find "$PROJETO/backups" -maxdepth 1 -name 'diario-*.db' -mtime +"$DIAS_LOCAIS" -print -delete
 

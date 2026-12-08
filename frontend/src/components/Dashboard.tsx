@@ -5,6 +5,7 @@ import { ResumoBackups } from './painel-backups/ResumoBackups';
 import type { ResumoBackups as Resumo } from './painel-backups/types';
 import { PainelTotais, type Total } from './relacao-ips/PainelTotais';
 import { ResumoFinanceiro } from './ResumoFinanceiro';
+import { AlertaBackupDiario } from './AlertaBackupDiario';
 import './Dashboard.css';
 
 interface Item {
@@ -115,6 +116,8 @@ export function Dashboard({ onNavigate, resumoBackups, erroBackups }: DashboardP
       </div>
 
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
+
+      <AlertaBackupDiario />
 
       <div className="dashboard-totais">
         <PainelTotais numeros={totais} resultados={null} />
