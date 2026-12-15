@@ -15,6 +15,7 @@ import { HistoricoMovimentacoes } from './components/HistoricoMovimentacoes';
 import { RelacaoIps } from './components/RelacaoIps';
 import { Backups } from './components/painel-backups/Backups';
 import { Licencas } from './components/licencas/Licencas';
+import { Impressoras } from './components/impressoras/Impressoras';
 import { Login } from './components/Login';
 import { MenuLateral } from './components/MenuLateral';
 import { useAbaNaUrl } from './hooks/useAbaNaUrl';
@@ -43,6 +44,7 @@ const ABAS = [
   'historico_devolucoes',
   'licencas',
   'relacao_ips',
+  'impressoras',
   'backups',
 ] as const;
 
@@ -183,6 +185,8 @@ function App() {
         return <Licencas />;
       case 'relacao_ips':
         return <RelacaoIps />;
+      case 'impressoras':
+        return <Impressoras />;
       case 'backups':
         return <Backups onAtualizado={carregarResumoBackups} />;
       case 'historico_compras':
