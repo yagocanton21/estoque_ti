@@ -1,0 +1,434 @@
+/* ==========================================================================
+   Impressoras: lançamento mensal, resumo do ano e cadastro
+   ========================================================================== */
+.impressoras-header {
+  margin: 2rem 0 1.25rem;
+}
+
+.impressoras-header h1 {
+  margin-bottom: 0.35rem;
+}
+
+.impressoras-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.impressoras-nota {
+  margin: 0.6rem 0 2rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.impressoras-telas,
+.impressoras-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.impressoras-total-mes {
+  display: flex;
+  flex-direction: column;
+  margin-left: auto;
+  text-align: right;
+}
+
+.impressoras-total-mes span {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.impressoras-total-mes strong {
+  font-size: 1.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.impressoras-vazio {
+  padding: 2.5rem 1rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ---------------------------------------------------------------- tabelas */
+.impressoras-tabela {
+  overflow-x: auto;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--raio-painel);
+  background: var(--bg-card);
+}
+
+.impressoras-tabela table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.impressoras-tabela th,
+.impressoras-tabela td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.impressoras-tabela thead th {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.impressoras-tabela tbody tr > *,
+.impressoras-tabela tfoot tr > * {
+  border-top: 1px solid var(--glass-border);
+}
+
+.impressoras-tabela small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.impressoras-tabela .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.impressoras-tabela tr.desativada {
+  opacity: 0.6;
+}
+
+.impressoras-tabela .impressoras-ano th,
+.impressoras-tabela .impressoras-ano td {
+  padding: 0.5rem 0.4rem;
+}
+
+.impressoras-tabela .impressoras-ano {
+  font-size: 0.8rem;
+}
+
+.impressoras-ano th[scope='row'] {
+  white-space: nowrap;
+}
+
+.impressoras-link {
+  display: block;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.impressoras-alerta {
+  color: #fca5a5;
+  font-size: 0.8rem;
+}
+
+/* ---------------------------------------------------------------- resumo */
+.impressoras-totais,
+.impressoras-setores {
+  margin-bottom: 1rem;
+}
+
+.impressoras-setores h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1rem;
+}
+
+.impressoras-barra-setor {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 130px;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+  font-size: 0.88rem;
+}
+
+.impressoras-barra-setor strong {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.impressoras-trilho {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.impressoras-trilho span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: #3b82f6;
+}
+
+/* ---------------------------------------------------------------- janela */
+.impressoras-modal {
+  width: min(640px, 100%);
+}
+
+.impressoras-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.impressoras-form fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--raio-painel);
+}
+
+.impressoras-form .impressoras-nota {
+  margin: 0;
+}
+
+.impressoras-marcar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.impressoras-precos {
+  list-style: none;
+  font-size: 0.8rem;
+}
+
+.impressoras-precos li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.25rem 0;
+}
+
+.impressoras-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+@media (max-width: 560px) {
+  .impressoras-total-mes {
+    margin-left: 0;
+    text-align: left;
+  }
+
+  .impressoras-barra-setor {
+    grid-template-columns: 90px minmax(0, 1fr) 100px;
+  }
+}
+
+.impressoras-barra input[type='month'],
+.impressoras-barra select {
+  min-width: 200px;
+  min-height: 40px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--raio-controle);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text-main);
+  color-scheme: dark;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.impressoras-tabela th[scope='row'] {
+  white-space: nowrap;
+}
+
+.impressoras-barra .filter-panel-field {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 1400px) {
+  .impressoras-tabela .impressoras-ano {
+    font-size: 0.74rem;
+  }
+
+  .impressoras-tabela .impressoras-ano th,
+  .impressoras-tabela .impressoras-ano td {
+    padding: 0.45rem 0.25rem;
+  }
+
+  .impressoras-tabela .impressoras-ano th[scope='row'] {
+    white-space: normal;
+  }
+}
+
+.impressoras-titulo-tabela {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.6rem;
+}
+
+.impressoras-titulo-tabela h2 {
+  margin-right: auto;
+  font-size: 1rem;
+}
+
+/* ---------------------------------------------------------------- lançamento */
+.impressoras-tabela tr.clicavel {
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .impressoras-tabela tr.clicavel:hover {
+    background: var(--bg-card-hover);
+  }
+}
+
+.impressoras-nome {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.impressoras-situacao {
+  color: var(--text-muted);
+}
+
+.impressoras-situacao.confere {
+  color: #6ee7b7;
+}
+
+.impressoras-situacao.diferente {
+  color: #fca5a5;
+}
+
+.impressoras-ajuda {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.impressoras-form summary {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.impressoras-ajustes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.impressoras-resultado {
+  padding: 0.75rem 1rem;
+  border-radius: var(--raio-controle);
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 0.88rem;
+}
+
+.impressoras-conta > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.2rem 0;
+}
+
+.impressoras-conta dd {
+  white-space: nowrap;
+}
+
+.impressoras-conta .impressoras-conta-total {
+  margin-top: 0.25rem;
+  border-top: 1px solid var(--glass-border);
+  font-weight: 700;
+}
+
+.impressoras-form .impressoras-apagar {
+  align-self: center;
+  margin: 0 auto 0 0;
+}
+
+.impressoras-maquina {
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+
+.impressoras-ajustes-maquina {
+  display: contents;
+}
+
+.impressoras-contrato {
+  margin: 0 0 0.75rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--text-muted, #94a3b8);
+}
+
+.impressoras-pdfs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-color, rgba(148, 163, 184, 0.2));
+}
+
+.impressoras-pdfs h4 {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted, #94a3b8);
+}
+
+.impressoras-pdf {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.impressoras-pdf-nome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.impressoras-pdf-nome strong {
+  overflow: hidden;
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.impressoras-pdf-nome small {
+  color: var(--text-muted, #94a3b8);
+}
+
+.impressoras-pdf .btn {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8rem;
+}
+
+.impressoras-anexar {
+  align-self: flex-start;
+  cursor: pointer;
+}

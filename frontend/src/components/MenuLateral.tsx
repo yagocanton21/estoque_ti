@@ -43,6 +43,11 @@ const ITENS = [
     icone: <path d="M4 4h16v11H4zM12 15v5M7 20h10" />,
   },
   {
+    aba: 'impressoras',
+    rotulo: 'Impressoras',
+    icone: <path d="M6 9V3h12v6M6 18H3v-7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v7h-3M6 14h12v7H6z" />,
+  },
+  {
     aba: 'backups',
     rotulo: 'Backups',
     icone: <path d="M4 6c0-4 16-4 16 0s-16 4-16 0v12c0 4 16 4 16 0V6M4 12c0 4 16 4 16 0" />,
