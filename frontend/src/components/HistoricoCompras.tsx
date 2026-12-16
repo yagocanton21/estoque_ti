@@ -3,6 +3,7 @@ import axios from 'axios';
 import { FeedbackMessage, type Feedback } from './FeedbackMessage';
 import { formatarData, formatarMoeda } from '../utils/formatters';
 import { abrirArquivo } from '../utils/arquivos';
+import { TotalGasto, cotacaoPaga } from './TotalGasto';
 import './HistoricoCompras.css';
 
 interface ListaComprasItem {
@@ -88,7 +89,7 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
   const termoBusca = busca.trim().toLowerCase();
   const concluidosFiltrados = termoBusca
     ? concluidos.filter(item => {
-        const orcSelecionado = item.orcamentos.find(o => o.selecionado);
+        const orcSelecionado = cotacaoPaga(item.orcamentos, item.quantidade);
         return (
           item.nome.toLowerCase().includes(termoBusca) ||
           (orcSelecionado?.fornecedor || '').toLowerCase().includes(termoBusca)
@@ -133,6 +134,8 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
 
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
 
+      <TotalGasto compras={lista} />
+
       <div className="card purchase-history-section" style={{ marginTop: '2rem' }}>
         <div className="purchase-history-heading">
           <div>
@@ -170,7 +173,7 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
             <p style={{ color: 'var(--text-muted)' }}>{busca ? 'Nenhuma compra encontrada para essa pesquisa.' : 'Nenhuma compra foi concluída ainda.'}</p>
           ) : (
             paginatedConcluidos.map(item => {
-              const orcamentoSelecionado = item.orcamentos.find(orcamento => orcamento.selecionado);
+              const orcamentoSelecionado = cotacaoPaga(item.orcamentos, item.quantidade);
               const totalSelecionado = orcamentoSelecionado
                 ? (orcamentoSelecionado.preco_unitario * item.quantidade) + orcamentoSelecionado.frete
                 : null;
@@ -219,8 +222,8 @@ export function HistoricoCompras({ onNavigate }: HistoricoComprasProps) {
                         Ver PDF
                       </button>
                     )}
-                    {(item.orcamentos.find((o) => o.selecionado)?.link || item.link) && (
-                      <a className="btn btn-outline" href={item.orcamentos.find((o) => o.selecionado)?.link || item.link || ''} target="_blank" rel="noreferrer">
+                    {(orcamentoSelecionado?.link || item.link) && (
+                      <a className="btn btn-outline" href={orcamentoSelecionado?.link || item.link || ''} target="_blank" rel="noreferrer">
                         Abrir loja
                       </a>
                     )}
