@@ -53,6 +53,7 @@ def test_reajuste_nao_altera_meses_antigos(client):
     assert resumo["impressoras"][0]["totais"][:3] == [900, 950, None]
     assert resumo["total"] == 1850
     assert resumo["paginas"] == 200
+    assert resumo["impressoras"][0]["paginas_mes"][:3] == [100, 100, None]
 
 
 def test_mes_sem_leitura_usa_o_ultimo_contador(client):

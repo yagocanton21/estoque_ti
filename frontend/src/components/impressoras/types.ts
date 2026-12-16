@@ -77,6 +77,7 @@ export interface LinhaResumo {
   totais: (number | null)[];
   total: number;
   paginas: number;
+  paginas_mes: (number | null)[];
   faturas: (number | null)[];
   faturado: number;
 }

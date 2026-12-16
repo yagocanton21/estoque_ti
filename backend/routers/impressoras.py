@@ -206,7 +206,7 @@ def resumo_do_ano(ano: Optional[int] = Query(default=None, ge=2000, le=2100), db
     for impressora in impressoras:
         totais: list[Optional[float]] = [None] * 12
         faturas: list[Optional[float]] = [None] * 12
-        paginas = 0
+        paginas_mes: list[Optional[int]] = [None] * 12
         for leitura in impressora.leituras:
             if not leitura.cobrar or int(leitura.mes[:4]) != ano:
                 continue
@@ -217,7 +217,7 @@ def resumo_do_ano(ano: Optional[int] = Query(default=None, ge=2000, le=2100), db
             if leitura.valor_fatura is not None:
                 faturas[indice] = float(leitura.valor_fatura)
                 faturas_mes[indice] += faturas[indice]
-            paginas += calculo["paginas_pb"] + calculo["paginas_color"]
+            paginas_mes[indice] = calculo["paginas_pb"] + calculo["paginas_color"]
         if any(valor is not None for valor in totais):
             linhas.append({
                 "impressora_id": impressora.id,
@@ -226,7 +226,8 @@ def resumo_do_ano(ano: Optional[int] = Query(default=None, ge=2000, le=2100), db
                 "ativa": impressora.ativa,
                 "totais": totais,
                 "total": round(sum(v for v in totais if v is not None), 2),
-                "paginas": paginas,
+                "paginas": sum(v for v in paginas_mes if v is not None),
+                "paginas_mes": paginas_mes,
                 "faturas": faturas,
                 "faturado": round(sum(v for v in faturas if v is not None), 2),
             })

@@ -3,10 +3,10 @@ import axios from 'axios';
 import type { Feedback } from '../FeedbackMessage';
 import { mensagemDeErro } from '../licencas/types';
 import { PainelTotais } from '../relacao-ips/PainelTotais';
-import { formatarMoeda, formatarNumero } from '../../utils/formatters';
+import { formatarMoeda } from '../../utils/formatters';
+import { TabelaAno } from './TabelaAno';
+import { UsoC7100 } from './UsoC7100';
 import { MESES, type LinhaResumo, type Resumo } from './types';
-
-const semCentavos = (valor: number) => Math.round(valor).toLocaleString('pt-BR');
 
 export function ResumoAno({ onFeedback }: { onFeedback: (feedback: Feedback | null) => void }) {
   const [ano, setAno] = useState<number | null>(null);
@@ -33,9 +33,6 @@ export function ResumoAno({ onFeedback }: { onFeedback: (feedback: Feedback | nu
     .filter((linha) => indice === null || valoresDe(linha)[indice] !== null);
 
   const valoresMes = MESES.map((_, i) => linhas.reduce((soma, linha) => soma + (valoresDe(linha)[i] ?? 0), 0));
-  const totalTabela = indice === null
-    ? linhas.reduce((soma, linha) => soma + (verFaturas ? linha.faturado : linha.total), 0)
-    : valoresMes[indice];
   const custo = linhas.reduce((soma, linha) => soma + (indice === null ? linha.total : linha.totais[indice] ?? 0), 0);
   const paginas = linhas.reduce((soma, linha) => soma + linha.paginas, 0);
   const mesesComCusto = valoresMes.filter((valor) => valor > 0).length;
@@ -48,8 +45,6 @@ export function ResumoAno({ onFeedback }: { onFeedback: (feedback: Feedback | nu
     }, {}),
   ).sort((a, b) => b[1] - a[1]);
   const periodo = indice === null ? String(resumo.ano) : `${MESES[indice]}/${resumo.ano}`;
-  const colunas = indice === null ? MESES.map((_, i) => i) : [indice];
-
   return (
     <>
       <div className="impressoras-barra">
@@ -105,6 +100,8 @@ export function ResumoAno({ onFeedback }: { onFeedback: (feedback: Feedback | nu
         />
       </div>
 
+      {(!setor || setor === 'Gráfica') && <UsoC7100 resumo={resumo} mes={indice} />}
+
       <section className="card impressoras-setores">
         <h2>Custo por setor · {periodo}</h2>
         {setores.map(([setor, total]) => (
@@ -119,7 +116,7 @@ export function ResumoAno({ onFeedback }: { onFeedback: (feedback: Feedback | nu
       </section>
 
       <div className="impressoras-titulo-tabela">
-        <h2>{verFaturas ? 'Faturas por mês, em reais' : 'Custo por mês, em reais'}</h2>
+        <h2>{verFaturas ? 'Faturas por impressora' : 'Custo por impressora'}</h2>
         {[false, true].map((faturas) => (
           <button
             key={String(faturas)}
@@ -132,51 +129,10 @@ export function ResumoAno({ onFeedback }: { onFeedback: (feedback: Feedback | nu
           </button>
         ))}
       </div>
-      <div className="impressoras-tabela">
-        <table className="impressoras-ano">
-          <thead>
-            <tr>
-              <th>Impressora</th>
-              {colunas.map((i) => <th key={MESES[i]} className="num">{MESES[i]}</th>)}
-              {indice === null && <th className="num">Total em R$</th>}
-              {indice === null && <th className="num">Páginas impressas</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {linhas.map((linha) => (
-              <tr key={linha.impressora_id}>
-                <th scope="row">
-                  {linha.nome}
-                  <small>{linha.setor}{linha.ativa ? '' : ' · desativada'}</small>
-                </th>
-                {colunas.map((i) => {
-                  const valor = valoresDe(linha)[i];
-                  return (
-                    <td key={MESES[i]} className="num" title={valor === null ? undefined : formatarMoeda(valor)}>
-                      {valor === null ? '—' : indice === null ? semCentavos(valor) : formatarMoeda(valor)}
-                    </td>
-                  );
-                })}
-                {indice === null && <td className="num"><strong>{formatarMoeda(verFaturas ? linha.faturado : linha.total)}</strong></td>}
-                {indice === null && <td className="num">{formatarNumero(linha.paginas)}</td>}
-              </tr>
-            ))}
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Total</th>
-              {colunas.map((i) => (
-                <td key={MESES[i]} className="num" title={formatarMoeda(valoresMes[i])}>
-                  {indice === null ? semCentavos(valoresMes[i]) : formatarMoeda(valoresMes[i])}
-                </td>
-              ))}
-              {indice === null && <td className="num"><strong>{formatarMoeda(totalTabela)}</strong></td>}
-              {indice === null && <td className="num">{formatarNumero(paginas)}</td>}
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-      <p className="impressoras-nota">Valores mensais em reais, sem centavos. Passe o mouse para ver o valor exato.</p>
+      <TabelaAno linhas={linhas} verFaturas={verFaturas} mes={indice} />
+      <p className="impressoras-nota">
+        {indice === null ? 'Clique na impressora para ver o mês a mês.' : 'Escolha "Ano todo" para ver o ano.'}
+      </p>
     </>
   );
 }

@@ -116,6 +116,7 @@ class LinhaResumo(BaseModel):
     totais: list[Optional[float]]
     total: float
     paginas: int
+    paginas_mes: list[Optional[int]]
     faturas: list[Optional[float]]
     faturado: float
 
