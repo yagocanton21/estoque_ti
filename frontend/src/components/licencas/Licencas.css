@@ -375,10 +375,16 @@
   font-size: 1.05rem;
 }
 
+/* o modal é em coluna: sem isto o flex-basis da busca vira altura */
+.licenca-membros .licencas-busca {
+  flex: none;
+  width: 100%;
+}
+
 .licenca-membros ul {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.3rem;
   list-style: none;
 }
 
@@ -446,6 +452,79 @@
 
 .licenca-removidos li {
   opacity: 0.75;
+}
+
+/* ---------------------------------------------------------------- equipe: duas colunas */
+.licenca-modal.licenca-modal-largo {
+  width: min(1040px, 100%);
+}
+
+.licenca-colunas {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.licenca-colunas .licenca-dados {
+  margin-bottom: 0;
+}
+
+.licenca-modal-largo .edit-modal-header {
+  margin-bottom: 1rem;
+}
+
+/* dados em cima e botões embaixo na esquerda; pessoas ocupam a direita inteira */
+.licenca-colunas .licenca-membros {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.licenca-colunas .edit-modal-actions {
+  grid-column: 1;
+  flex-wrap: wrap;
+  align-self: end;
+  margin-top: 0;
+  padding-top: 1rem;
+}
+
+.licenca-colunas .licenca-membros li {
+  padding: 0.3rem 0.6rem;
+}
+
+/* nome e conta na mesma linha */
+.licenca-colunas .licenca-membros li > div {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.licenca-membros-paginas {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 860px) {
+  .licenca-colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .licenca-colunas .licenca-membros {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .licenca-colunas .licenca-membros li > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
 }
 
 /* ---------------------------------------------------------------- telas menores */
