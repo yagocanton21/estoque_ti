@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { FeedbackMessage, type Feedback } from '../FeedbackMessage';
-import type { Maquina, EstatisticasIps, MaquinaFormDados } from './types';
+import type { Maquina, MaquinaFormDados } from './types';
 import { ModalMaquina } from './ModalMaquina';
 import { ModalImportarPlanilha } from './ModalImportarPlanilha';
 import { ModalPing } from './ModalPing';
@@ -9,7 +9,8 @@ import { KpisMaquinas } from './KpisMaquinas';
 import { FiltrosMaquinas } from './FiltrosMaquinas';
 import { CardMaquina } from './CardMaquina';
 import { baixarArquivo } from '../../utils/arquivos';
-import { useStatusRede, type FiltroSituacao } from './statusRede';
+import { useStatusRede } from './statusRede';
+import { useMaquinas } from './useMaquinas';
 import { totaisDaRede } from './totaisRede';
 import { formatarData } from '../../utils/formatters';
 import { copiarTexto } from '../../utils/copiarTexto';
@@ -18,38 +19,27 @@ import './FiltrosMaquinas.css';
 import './CardMaquina.css';
 
 export function MaquinasTab() {
-  const [maquinas, setMaquinas] = useState<Maquina[]>([]);
-  const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [page]);
-  const [totalPages, setTotalPages] = useState(1);
-  const [limit, setLimit] = useState(25);
-
-  const [busca, setBusca] = useState('');
-  const [situacao, setSituacao] = useState<FiltroSituacao | null>(null);
-  const rede = useStatusRede('maquina');
-  const [setorSelecionado, setSetorSelecionado] = useState('');
-  const [setoresDisponiveis, setSetoresDisponiveis] = useState<string[]>([]);
-  const [soSelecionado, setSoSelecionado] = useState('');
-  const [officeSelecionado, setOfficeSelecionado] = useState('');
-  const [antivirusSelecionado, setAntivirusSelecionado] = useState('');
-  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
-  const [opcoesFiltro, setOpcoesFiltro] = useState<{
-    sistemas_operacionais: string[];
-    offices: string[];
-    antivirus: string[];
-  }>({
-    sistemas_operacionais: [],
-    offices: [],
-    antivirus: [],
-  });
-  const [estatisticas, setEstatisticas] = useState<EstatisticasIps | null>(null);
-
-  const [carregando, setCarregando] = useState(true);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const {
+    maquinas,
+    total,
+    carregando,
+    estatisticas,
+    page,
+    setPage,
+    totalPages,
+    limit,
+    setLimit,
+    situacao,
+    setSituacao,
+    temFiltro,
+    limparFiltros,
+    carregarMaquinas,
+    carregarMetadados,
+    filtros,
+  } = useMaquinas(setFeedback);
+  const rede = useStatusRede('maquina');
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
 
   const [modalAberta, setModalAberta] = useState(false);
   const [maquinaEmEdicao, setMaquinaEmEdicao] = useState<Maquina | null>(null);
@@ -59,65 +49,9 @@ export function MaquinasTab() {
   const [maquinaPing, setMaquinaPing] = useState<{ nome: string; ip: string } | null>(null);
   const [ipCopiadoId, setIpCopiadoId] = useState<number | null>(null);
 
-  const carregarMetadados = useCallback(async () => {
-    try {
-      const [resSetores, resStats, resFiltros] = await Promise.all([
-        axios.get('/api/relacao-ips/setores'),
-        axios.get('/api/relacao-ips/estatisticas'),
-        axios.get('/api/relacao-ips/filtros'),
-      ]);
-      setSetoresDisponiveis(resSetores.data);
-      setEstatisticas(resStats.data);
-      setOpcoesFiltro(resFiltros.data);
-    } catch (err) {
-      console.error('Erro ao carregar metadados de IPs:', err);
-    }
-  }, []);
-
-  const carregarMaquinas = useCallback(
-    async (
-      pagina: number = page,
-      termoBusca: string = busca,
-      setor: string = setorSelecionado,
-      itensPorPagina: number = limit
-    ) => {
-      setCarregando(true);
-      try {
-        const skip = (pagina - 1) * itensPorPagina;
-        const params = new URLSearchParams();
-        params.append('skip', String(skip));
-        params.append('limit', String(itensPorPagina));
-        if (termoBusca.trim()) params.append('q', termoBusca.trim());
-        if (setor.trim()) params.append('setor', setor.trim());
-        if (soSelecionado) params.append('sistema_operacional', soSelecionado);
-        if (officeSelecionado) params.append('office', officeSelecionado);
-        if (antivirusSelecionado) params.append('antivirus', antivirusSelecionado);
-        if (situacao) params.append('situacao', situacao);
-
-        const res = await axios.get(`/api/relacao-ips/?${params.toString()}`);
-        setMaquinas(res.data.items);
-        setTotal(res.data.total);
-        setTotalPages(res.data.total_paginas);
-      } catch (err) {
-        console.error('Erro ao listar máquinas:', err);
-        setFeedback({ type: 'error', text: 'Não foi possível carregar a relação de IPs e máquinas.' });
-      } finally {
-        setCarregando(false);
-      }
-    },
-    [page, busca, setorSelecionado, soSelecionado, officeSelecionado, antivirusSelecionado, situacao, limit]
-  );
-
   useEffect(() => {
-    carregarMetadados();
-  }, [carregarMetadados]);
-
-  useEffect(() => {
-    const timeout = window.setTimeout(() => {
-      carregarMaquinas(page, busca, setorSelecionado);
-    }, 250);
-    return () => window.clearTimeout(timeout);
-  }, [page, busca, setorSelecionado, soSelecionado, officeSelecionado, antivirusSelecionado, carregarMaquinas]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [page]);
 
   const handleSalvarMaquina = async (dados: MaquinaFormDados, id?: number) => {
     setSalvando(true);
@@ -160,19 +94,6 @@ export function MaquinasTab() {
     }, 2000);
   };
 
-  const filtrosAtivos = [setorSelecionado, soSelecionado, officeSelecionado, antivirusSelecionado].filter(Boolean).length;
-  const temFiltro = Boolean(busca.trim()) || filtrosAtivos > 0 || situacao !== null;
-
-  const limparFiltros = () => {
-    setBusca('');
-    setSetorSelecionado('');
-    setSoSelecionado('');
-    setOfficeSelecionado('');
-    setAntivirusSelecionado('');
-    setSituacao(null);
-    setPage(1);
-  };
-
   const handleExportarExcel = async () => {
     try {
       await baixarArquivo('/api/relacao-ips/exportar', 'relacao_ips.xlsx');
@@ -202,21 +123,9 @@ export function MaquinasTab() {
       <FeedbackMessage feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       <FiltrosMaquinas
-        busca={busca}
-        setBusca={setBusca}
+        {...filtros}
         filtrosAbertos={filtrosAbertos}
         setFiltrosAbertos={setFiltrosAbertos}
-        filtrosAtivos={filtrosAtivos}
-        setoresDisponiveis={setoresDisponiveis}
-        setorSelecionado={setorSelecionado}
-        setSetorSelecionado={setSetorSelecionado}
-        opcoesFiltro={opcoesFiltro}
-        soSelecionado={soSelecionado}
-        setSoSelecionado={setSoSelecionado}
-        officeSelecionado={officeSelecionado}
-        setOfficeSelecionado={setOfficeSelecionado}
-        antivirusSelecionado={antivirusSelecionado}
-        setAntivirusSelecionado={setAntivirusSelecionado}
         onLimparFiltros={limparFiltros}
         onAbrirImportar={() => setModalImportarAberta(true)}
         onExportar={handleExportarExcel}
@@ -358,7 +267,7 @@ export function MaquinasTab() {
       {modalAberta && (
         <ModalMaquina
           maquinaParaEditar={maquinaEmEdicao}
-          setoresDisponiveis={setoresDisponiveis}
+          setoresDisponiveis={filtros.setoresDisponiveis}
           salvando={salvando}
           onClose={() => {
             setModalAberta(false);

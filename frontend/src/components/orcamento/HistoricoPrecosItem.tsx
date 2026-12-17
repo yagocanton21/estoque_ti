@@ -1,8 +1,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import axios from 'axios';
 import type { HistoricoOrcamentosResponse, PedidoHistoricoOrcamento } from './types';
-import { formatarMoeda } from './types';
-import { formatarData } from '../../utils/formatters';
+import { CardPedidoHistorico } from './CardPedidoHistorico';
+import { ResumoPrecos } from './ResumoPrecos';
 import { abrirArquivo } from '../../utils/arquivos';
 import './HistoricoPrecosItem.css';
 
@@ -185,52 +185,7 @@ export function HistoricoPrecosItem({
         <>
           {/* Exibe os cards de comparação de preços apenas quando o servidor retornou dados filtrados por produto */}
           {temFiltroAtivo && stats && stats.total_cotacoes > 0 && (
-            <div className="price-history-kpis">
-              <div className="price-kpi-card best-price">
-                <span className="kpi-title">Menor Preço Unitário</span>
-                <strong className="kpi-value">
-                  {stats.menor_preco_unitario != null
-                    ? formatarMoeda(stats.menor_preco_unitario)
-                    : '-'}
-                </strong>
-                <small className="kpi-sub">
-                  Fornecedor: <strong>{stats.fornecedor_menor_preco || 'N/D'}</strong>
-                </small>
-              </div>
-
-              <div className="price-kpi-card last-price">
-                <span className="kpi-title">Última Compra / Escolhido</span>
-                <strong className="kpi-value">
-                  {stats.ultimo_preco_pago != null
-                    ? formatarMoeda(stats.ultimo_preco_pago)
-                    : '-'}
-                </strong>
-                <small className="kpi-sub">
-                  {stats.ultimo_fornecedor_pago ? (
-                    <>
-                      {stats.ultimo_fornecedor_pago}
-                      {stats.data_ultima_compra && (
-                        <span> em {formatarData(stats.data_ultima_compra)}</span>
-                      )}
-                    </>
-                  ) : (
-                    'Nenhum item marcado como comprado'
-                  )}
-                </small>
-              </div>
-
-              <div className="price-kpi-card average-price">
-                <span className="kpi-title">Preço Médio Histórico</span>
-                <strong className="kpi-value">
-                  {stats.media_preco_unitario != null
-                    ? formatarMoeda(stats.media_preco_unitario)
-                    : '-'}
-                </strong>
-                <small className="kpi-sub">
-                  {pedidos.length} {pedidos.length === 1 ? 'pedido' : 'pedidos'} ({stats.total_cotacoes} cotações)
-                </small>
-              </div>
-            </div>
+            <ResumoPrecos stats={stats} totalPedidos={pedidos.length} />
           )}
 
           {/* Lista Consolidada de Pedidos (1 item por pedido) */}
@@ -240,174 +195,16 @@ export function HistoricoPrecosItem({
               <small>Clique no item para ver as 3 cotações comparadas e o PDF</small>
             </div>
 
-            {pedidos.map((pedido) => {
-              const expandido = !!pedidosExpandidos[pedido.lista_compras_id];
-              const isEntregue = pedido.status === 'entregue';
-              const isComprado = pedido.status === 'comprado';
-
-              return (
-                <div
-                  key={pedido.lista_compras_id}
-                  className={`order-history-card ${expandido ? 'is-expanded' : ''}`}
-                >
-                  {/* Cabeçalho do Pedido - Clicável */}
-                  <div
-                    className="order-card-header"
-                    onClick={() => toggleExpandir(pedido.lista_compras_id)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        toggleExpandir(pedido.lista_compras_id);
-                      }
-                    }}
-                    title="Clique para ver as cotações detalhadas e o PDF"
-                  >
-                    <div className="order-main-info">
-                      <div className="order-date-status">
-                        <span className="order-date">
-                          {formatarData(pedido.data_compra || pedido.data_registro)}
-                        </span>
-                        <span
-                          className={`order-status-badge ${
-                            isEntregue
-                              ? 'status-delivered'
-                              : isComprado
-                              ? 'status-bought'
-                              : 'status-pending'
-                          }`}
-                        >
-                          {isEntregue ? 'Entregue' : isComprado ? 'A caminho' : 'Pendente'}
-                        </span>
-                      </div>
-
-                      <div className="order-product-row">
-                        <h4 className="order-product-name">{pedido.nome}</h4>
-                        <span className="order-quantity-tag">
-                          {pedido.quantidade} {pedido.quantidade === 1 ? 'unidade' : 'unidades'}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="order-summary-side">
-                      <div className="order-winner-preview">
-                        <span className="winner-label">Opção Escolhida:</span>
-                        <strong className="winner-supplier">
-                          {pedido.fornecedor_vencedor || 'Não selecionada'}
-                        </strong>
-                        <span className="winner-price">
-                          {pedido.preco_total_vencedor != null
-                            ? formatarMoeda(pedido.preco_total_vencedor)
-                            : '-'}
-                        </span>
-                      </div>
-
-                      <div className="order-badges-group">
-                        <span className="order-quotes-count">
-                          {pedido.total_cotacoes} {pedido.total_cotacoes === 1 ? 'cotação' : 'cotações'}
-                        </span>
-
-                        {pedido.tem_pdf ? (
-                          <span className="order-pdf-badge has-pdf" title="Possui PDF de orçamento salvo">
-                            📄 PDF Disponível
-                          </span>
-                        ) : (
-                          <span className="order-pdf-badge no-pdf" title="Sem PDF anexado">
-                            Sem PDF
-                          </span>
-                        )}
-
-                        <span className="order-chevron-icon" aria-hidden="true">
-                          {expandido ? '▲' : '▼'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Painel Expansível: Mostra as 3 Cotações e Ações */}
-                  {expandido && (
-                    <div className="order-details-panel">
-                      <div className="order-details-header">
-                        <h5>Comparativo das Cotações deste Pedido</h5>
-                        <div className="order-details-actions">
-                          {pedido.tem_pdf && (
-                            <button
-                              type="button"
-                              onClick={() => handleVisualizarPdf(pedido.lista_compras_id)}
-                              className="btn btn-primary btn-view-pdf"
-                              title="Visualizar e baixar PDF oficial do orçamento"
-                            >
-                                                          </button>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Grid das 3 cotações lado a lado */}
-                      <div className="order-quotes-grid">
-                        {pedido.cotacoes.map((cot, idx) => (
-                          <div
-                            key={cot.id}
-                            className={`quote-card-item ${cot.selecionado ? 'is-winner' : ''}`}
-                          >
-                            <div className="quote-card-top">
-                              <span className="quote-option-num">Opção {idx + 1}</span>
-                              {cot.selecionado && (
-                                <span className="quote-winner-badge">✓ Vencedor</span>
-                              )}
-                            </div>
-
-                            <h4 className="quote-supplier-title">{cot.fornecedor}</h4>
-
-                            <div className="quote-values-stack">
-                              <div className="quote-value-line">
-                                <span>Preço Unitário:</span>
-                                <strong>{formatarMoeda(cot.preco_unitario)}</strong>
-                              </div>
-                              <div className="quote-value-line">
-                                <span>Frete:</span>
-                                <span>
-                                  {cot.frete === 0 ? 'Grátis' : formatarMoeda(cot.frete)}
-                                </span>
-                              </div>
-                              <div className="quote-value-line total">
-                                <span>Total ({pedido.quantidade} un.):</span>
-                                <strong>{formatarMoeda(cot.preco_total)}</strong>
-                              </div>
-                            </div>
-
-                            <div className="quote-card-bottom">
-                              {cot.link && (
-                                <a
-                                  href={cot.link}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="btn-store-link"
-                                  title="Abrir página da loja"
-                                >
-                                  Abrir loja ↗
-                                </a>
-                              )}
-
-                              {onReaproveitar && (
-                                <button
-                                  type="button"
-                                  className="btn-reuse-quote"
-                                  onClick={() => onReaproveitar(cot.fornecedor, cot.link)}
-                                  title="Usar este fornecedor e link na nova cotação"
-                                >
-                                  Reaproveitar
-                                </button>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
+            {pedidos.map((pedido) => (
+              <CardPedidoHistorico
+                key={pedido.lista_compras_id}
+                pedido={pedido}
+                expandido={!!pedidosExpandidos[pedido.lista_compras_id]}
+                onAlternar={() => toggleExpandir(pedido.lista_compras_id)}
+                onVisualizarPdf={() => handleVisualizarPdf(pedido.lista_compras_id)}
+                onReaproveitar={onReaproveitar}
+              />
+            ))}
           </div>
 
           {/* Paginação da Lista de Pedidos */}
