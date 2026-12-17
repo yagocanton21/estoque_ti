@@ -256,9 +256,6 @@ def gerar_pdf_orcamento_bytes(
 
         frete_str = "Grátis" if frete_val == 0 else formatar_moeda_br(frete_val)
         fornecedor_str = getattr(orc, "fornecedor", "Não informado") or "Não informado"
-        if getattr(orc, "selecionado", False):
-            fornecedor_str = f"<b>{fornecedor_str}</b> <font color='#16a34a' size='7'>[ESCOLHIDO]</font>"
-
         link = getattr(orc, "link", None)
         if link:
             link_curto = link if len(link) <= 35 else f"{link[:32]}..."
