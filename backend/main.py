@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
 from fastapi.staticfiles import StaticFiles
-from routers import itens, movimentacoes, lista_compras, emprestimos, relacao_ips, equipamentos, backups, auth, diagnostico, rede, licencas, sistema, impressoras
+from routers import itens, movimentacoes, lista_compras, compras_historico, compras_pdf, emprestimos, relacao_ips, equipamentos, backups, auth, diagnostico, rede, licencas, sistema, impressoras
 from services.auth import obter_usuario_logado
 from services.backups import iniciar_verificacao_periodica, parar_verificacao_periodica
 from services.rede import iniciar_monitoramento, parar_monitoramento
@@ -45,6 +45,8 @@ auth_guard = [Depends(obter_usuario_logado)]
 app.include_router(itens.router, dependencies=auth_guard)
 app.include_router(movimentacoes.router, dependencies=auth_guard)
 app.include_router(lista_compras.router, dependencies=auth_guard)
+app.include_router(compras_historico.router, dependencies=auth_guard)
+app.include_router(compras_pdf.router, dependencies=auth_guard)
 app.include_router(emprestimos.router, dependencies=auth_guard)
 app.include_router(relacao_ips.router, dependencies=auth_guard)
 app.include_router(equipamentos.router, dependencies=auth_guard)
